@@ -16,6 +16,12 @@ import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 
 @Entity
 public class Stage {
@@ -56,6 +62,23 @@ public class Stage {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "entreprise_id", nullable = false)
     private Entreprise entreprise;
+
+    // Le suivi n'existe pas sans le stage : il est enregistré et supprimé avec lui
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("ordre")
+    private List<Etape> etapes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dateHeure")
+    private List<Reunion> reunions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dateCreation DESC")
+    private List<Observation> observations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dateDepot DESC")
+    private List<Livrable> livrables = new ArrayList<>();
 
     // Constructeur sans argument exigé par JPA
     public Stage() {
@@ -128,4 +151,62 @@ public class Stage {
     public void setEntreprise(Entreprise entreprise) {
         this.entreprise = entreprise;
     }
+
+    // Ces méthodes gardent les deux côtés de chaque relation cohérents
+    public void ajouterEtape(Etape etape) {
+        etapes.add(etape);
+        etape.setStage(this);
+    }
+
+    public void retirerEtape(Etape etape) {
+        etapes.remove(etape);
+        etape.setStage(null);
+    }
+
+    public void ajouterReunion(Reunion reunion) {
+        reunions.add(reunion);
+        reunion.setStage(this);
+    }
+
+    public void retirerReunion(Reunion reunion) {
+        reunions.remove(reunion);
+        reunion.setStage(null);
+    }
+
+    public void ajouterObservation(Observation observation) {
+        observations.add(observation);
+        observation.setStage(this);
+    }
+
+    public void retirerObservation(Observation observation) {
+        observations.remove(observation);
+        observation.setStage(null);
+    }
+
+    public void ajouterLivrable(Livrable livrable) {
+        livrables.add(livrable);
+        livrable.setStage(this);
+    }
+
+    public void retirerLivrable(Livrable livrable) {
+        livrables.remove(livrable);
+        livrable.setStage(null);
+    }
+
+    public List<Etape> getEtapes() {
+        return etapes;
+    }
+
+    public List<Reunion> getReunions() {
+        return reunions;
+    }
+
+    public List<Observation> getObservations() {
+        return observations;
+    }
+
+    public List<Livrable> getLivrables() {
+        return livrables;
+    }
+
 }
