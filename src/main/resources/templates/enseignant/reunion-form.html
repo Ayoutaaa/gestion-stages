@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Réunion', 'reunions', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Réunion de suivi</h1>
+    <p class="sous-titre" th:text="|Avec ${stage.etudiant.nomComplet}|">Avec</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('reunion')}"></svg>
+        <p>Date, lieu et compte rendu</p>
+    </div>
+</header>
+
+<main id="page" class="etroit">
+    <form class="bloc formulaire" th:object="${form}" method="post" novalidate
+          th:action="@{/enseignant/stages/{id}/reunions/{r}(id=${stage.id}, r=${reunionId})}">
+        <div class="grille">
+            <div th:replace="~{fragments :: champ('dateHeure', 'Date et heure', 'datetime-local', null)}"></div>
+            <div th:replace="~{fragments :: champ('lieu', 'Salle ou lien', 'text', null)}"></div>
+            <div class="toute-largeur">
+            <div th:replace="~{fragments :: champ('ordreDuJour', 'Ordre du jour', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('compteRendu', 'Compte rendu', 'textarea', 'À remplir après la réunion. L\'étudiant peut le lire.')}"></div>
+            </div>
+        </div>
+        <div class="actions">
+            <button class="bouton">Enregistrer la réunion</button>
+            <a class="bouton secondaire" th:href="@{/enseignant/stages/{id}(id=${stage.id})}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

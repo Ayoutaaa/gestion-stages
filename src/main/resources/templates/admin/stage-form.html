@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page(${stage != null} ? 'Modifier le stage' : 'Ajouter un stage', 'stages', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1 th:text="${stage != null} ? 'Modifier le stage' : 'Ajouter un stage'">Ajouter un stage</h1>
+    <p class="sous-titre">L'encadrant ajoutera ensuite les étapes du stage.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('stage')}"></svg>
+        <p th:if="${stage == null}">Nouveau stage</p>
+        <p th:unless="${stage == null}" th:text="${stage.etudiant.nomComplet}">Nom</p>
+    </div>
+</header>
+
+<main id="page" class="etroit">
+    <form class="bloc formulaire" th:object="${form}" method="post" novalidate
+          th:action="${stage != null} ? @{/admin/stages/{id}/modifier(id=${stage?.id})} : @{/admin/stages/nouveau}">
+        <div th:replace="~{fragments :: erreursGenerales}"></div>
+        <p class="vide" th:if="${#lists.isEmpty(etudiants)}">Tous les étudiants ont déjà un stage. <a th:href="@{/admin/etudiants/nouveau}">Ajoutez un étudiant</a> d'abord.</p>
+        <p class="vide" th:if="${#lists.isEmpty(entreprises)}">Aucune entreprise. <a th:href="@{/admin/entreprises/nouvelle}">Ajoutez une entreprise</a> d'abord.</p>
+        <div class="grille">
+            <div class="champ" th:with="faux=${#fields.hasErrors('etudiantId')}">
+                <label for="etudiantId">Étudiant</label>
+                <select id="etudiantId" name="etudiantId" th:aria-invalid="${faux} ? 'true'" aria-describedby="etudiantId-aide">
+                    <option value="">Choisir un étudiant</option>
+                    <option th:each="choix : ${etudiants}" th:value="${choix.id}" th:selected="${choix.id == form.etudiantId}" th:text="|${choix.nomComplet}, ${choix.matricule}|">Choix</option>
+                </select>
+                <p class="aide" id="etudiantId-aide"><span class="faute" th:each="message : ${#fields.errors('etudiantId')}" th:text="${message}">Erreur</span></p>
+            </div>
+            <div class="champ" th:with="faux=${#fields.hasErrors('entrepriseId')}">
+                <label for="entrepriseId">Entreprise</label>
+                <select id="entrepriseId" name="entrepriseId" th:aria-invalid="${faux} ? 'true'" aria-describedby="entrepriseId-aide">
+                    <option value="">Choisir une entreprise</option>
+                    <option th:each="choix : ${entreprises}" th:value="${choix.id}" th:selected="${choix.id == form.entrepriseId}" th:text="${choix.nom}">Choix</option>
+                </select>
+                <p class="aide" id="entrepriseId-aide"><span class="faute" th:each="message : ${#fields.errors('entrepriseId')}" th:text="${message}">Erreur</span></p>
+            </div>
+            <div class="toute-largeur">
+            <div th:replace="~{fragments :: champ('sujet', 'Sujet', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('description', 'Description', 'textarea', null)}"></div>
+            </div>
+            <div th:replace="~{fragments :: champ('dateDebut', 'Date de début', 'date', null)}"></div>
+            <div th:replace="~{fragments :: champ('dateFin', 'Date de fin', 'date', null)}"></div>
+        </div>
+        <div class="actions">
+            <button class="bouton" th:text="${stage != null} ? 'Enregistrer' : 'Ajouter le stage'">Enregistrer</button>
+            <a class="bouton secondaire" th:href="${stage != null} ? @{/admin/stages/{id}(id=${stage?.id})} : @{/admin/stages}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

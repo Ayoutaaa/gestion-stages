@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Une icône dessinée au trait -->
+<svg th:fragment="icone(nom)" class="icone" viewBox="0 0 24 24" aria-hidden="true" th:switch="${nom}">
+    <path th:case="'accueil'" d="M4 11 12 4l8 7M6 10v10h4v-6h4v6h4V10"/>
+    <path th:case="'tendance'" d="M3 17l6-6 4 4 8-9M15 6h6v6"/>
+    <path th:case="'horloge'" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/>
+    <path th:case="'suivi'" d="M9 4h6v3H9zM9 5H5v16h14V5h-4M9 12h6M9 16h4"/>
+    <path th:case="'alerte'" d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/>
+    <path th:case="'stage'" d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>
+    <path th:case="'etudiant'" d="M12 4 2 9l10 5 10-5zM6 11.5V17c3 2.5 9 2.5 12 0v-5.5"/>
+    <path th:case="'enseignant'" d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c.6-4 3-5 6-5s5.4 1 6 5M16 4.5a3.5 3.5 0 0 1 0 6M18 15c2 .6 3 2 3.3 5"/>
+    <path th:case="'entreprise'" d="M5 20V5h9v15M14 10h5v10M3 20h18M8 9h3M8 13h3"/>
+    <path th:case="'reunion'" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>
+    <path th:case="'avancement'" d="M5 20v-6M12 20V9M19 20V4"/>
+    <path th:case="'livrable'" d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>
+    <path th:case="'retour'" d="M4 5h16v11h-9l-5 4v-4H4z"/>
+</svg>
+
+<!-- L'avancement d'un stage : le bandeau, puis un anneau par étape -->
+<figure th:fragment="progression(suivi)" class="progression">
+    <figcaption class="bandeau">
+        <svg th:replace="~{fragments :: icone('tendance')}"></svg>
+        <p><span class="total" th:text="|${suivi.avancement} %|">0 %</span> du stage réalisé</p>
+        <p class="reste" th:if="${suivi.joursRestants > 0}" th:text="${suivi.joursRestants == 1} ? '1 jour avant la fin' : |${suivi.joursRestants} jours avant la fin|">Jours restants</p>
+    </figcaption>
+    <ol class="anneaux bloc" th:unless="${#lists.isEmpty(suivi.etapes)}">
+        <li th:each="etape : ${suivi.etapes}" th:style="|--fait: ${etape.avancement}%|">
+            <span class="lien-etape"><span class="anneau"><span class="part" th:text="|${etape.avancement} %|">0 %</span></span></span>
+            <span class="nom" th:text="${etape.titre}">Étape</span>
+            <span class="etat" th:text="#{${'statutEtape.' + etape.statut}}">Statut</span>
+        </li>
+    </ol>
+</figure>
+
+<!-- Les stages, un par ligne. adresse : page qui ouvre un stage ; encadrants : leurs noms d'après l'identifiant de l'étudiant, ou null pour ne pas les montrer -->
+<div th:fragment="stages(suivis, adresse, encadrants)" class="cadre">
+    <table class="liste">
+        <caption class="invisible">Suivi des stages</caption>
+        <thead><tr><th>Étudiant</th><th>Entreprise</th><th th:if="${encadrants != null}">Encadrant</th><th>Avancement</th><th>Statut</th><th><span class="invisible">Actions</span></th></tr></thead>
+        <tbody>
+        <tr th:each="suivi : ${suivis}">
+            <td data-titre="Étudiant"><strong th:text="${suivi.etudiant.nomComplet}">Nom</strong> <span class="discret" th:text="${suivi.stage.sujet}">Sujet</span></td>
+            <td data-titre="Entreprise" th:text="${suivi.stage.entreprise.nom}">Entreprise</td>
+            <td data-titre="Encadrant" th:if="${encadrants != null}" th:text="${encadrants[suivi.etudiant.id]} ?: 'Pas encore affecté'">Encadrant</td>
+            <td data-titre="Avancement"><span class="jauge" th:style="|--fait: ${suivi.avancement}%|"><span class="piste" aria-hidden="true"></span><span th:text="|${suivi.avancement} %|">0 %</span></span></td>
+            <td data-titre="Statut">
+                <strong class="retard" th:if="${suivi.enRetard}">En retard</strong>
+                <strong th:unless="${suivi.enRetard}" th:class="|s-${#strings.toLowerCase(suivi.stage.statut)}|" th:text="#{${'statutStage.' + suivi.stage.statut}}">Statut</strong>
+                <span class="discret" th:if="${encadrants == null and suivi.aValider > 0}" th:text="${suivi.aValider == 1} ? '1 étape à valider' : |${suivi.aValider} étapes à valider|">À valider</span>
+            </td>
+            <td class="gestes"><a th:href="@{${adresse} + '/' + ${suivi.stage.id}}">Ouvrir<span class="invisible" th:text="| le stage de ${suivi.etudiant.nomComplet}|"></span></a></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<span th:fragment="statutStage(statut)" class="statut" th:classappend="|s-${#strings.toLowerCase(statut)}|"
+      th:text="#{${'statutStage.' + statut}}">Statut</span>
+
+<span th:fragment="statutEtape(statut)" class="statut" th:classappend="|e-${#strings.toLowerCase(statut)}|"
+      th:text="#{${'statutEtape.' + statut}}">Statut</span>
+
+<!-- Un champ de formulaire : libellé, saisie, aide et erreur. À utiliser dans une balise th:object -->
+<div th:fragment="champ(nom, libelle, type, aide)" class="champ" th:with="faux=${#fields.hasErrors(nom)}">
+    <label th:for="${nom}" th:text="${libelle}">Libellé</label>
+    <textarea th:if="${type == 'textarea'}" rows="4" th:field="*{__${nom}__}"
+              th:aria-invalid="${faux} ? 'true'" th:aria-describedby="|${nom}-aide|"></textarea>
+    <!-- th:attr s'exécute avant th:field, qui a besoin de connaître le type -->
+    <input th:unless="${type == 'textarea'}" th:attr="type=${type}" th:field="*{__${nom}__}"
+           th:autocomplete="${type == 'password'} ? 'new-password' : 'off'"
+           th:aria-invalid="${faux} ? 'true'" th:aria-describedby="|${nom}-aide|">
+    <p class="aide" th:id="|${nom}-aide|">
+        <span class="faute" th:each="message : ${#fields.errors(nom)}" th:text="${message}">Erreur</span>
+        <th:block th:if="${!faux and aide != null}" th:text="${aide}">Aide</th:block>
+    </p>
+</div>
+
+<div th:fragment="erreursGenerales" th:remove="tag">
+    <p class="message erreur" role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}">Erreur</p>
+</div>
+
+<ul th:fragment="livrables(livrables)" class="fil">
+    <li th:each="livrable : ${livrables}">
+        <a class="fort" th:href="${livrable.lien}" target="_blank" rel="noopener noreferrer" th:text="${livrable.titre}">Titre</a>
+        <p th:if="${livrable.description}" th:text="${livrable.description}">Description</p>
+        <p class="discret">Déposé le <time th:text="${#temporals.format(livrable.dateDepot, 'd MMMM yyyy')}">date</time></p>
+    </li>
+</ul>
+
+<ul th:fragment="observations(observations)" class="fil">
+    <li th:each="observation : ${observations}" class="retour" th:classappend="${#strings.toLowerCase(observation.type)}">
+        <p class="genre"><span th:text="#{${'typeObservation.' + observation.type}}">Type</span>
+            <time class="discret" th:text="${#temporals.format(observation.dateCreation, 'd MMMM yyyy')}">date</time></p>
+        <p class="texte" th:text="${observation.contenu}">Contenu</p>
+    </li>
+</ul>
+
+<div th:fragment="dateReunion(date)" class="calendrier">
+    <span class="jour" th:text="${#temporals.format(date, 'd')}">1</span>
+    <span th:text="${#temporals.format(date, 'MMM')}">jan</span>
+</div>
+</body>
+</html>

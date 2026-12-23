@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Stages', 'stages', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Stages</h1>
+    <p class="sous-titre">Ouvrez un stage pour voir ses étapes et ses livrables.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('stage')}"></svg>
+        <p th:with="n=${#lists.size(stages)}" th:text="${n == 0} ? 'Aucun stage' : (${n == 1} ? '1 stage' : |${n} stages|)">stages</p>
+        <a class="bouton" th:href="@{/admin/stages/nouveau}">Ajouter un stage</a>
+    </div>
+</header>
+
+<main id="page">
+    <nav class="filtres" aria-label="Filtrer par statut">
+        <a th:href="@{/admin/stages}" th:aria-current="${statut == null} ? 'true'">Tous</a>
+        <a th:each="choix : ${statuts}" th:href="@{/admin/stages(statut=${choix})}" th:aria-current="${statut == choix} ? 'true'"
+           th:text="#{${'statutStage.' + choix}}">Statut</a>
+    </nav>
+    <p class="vide" th:if="${#lists.isEmpty(stages)}">Aucun stage ici. Changez de filtre ou ajoutez un stage.</p>
+    <div th:unless="${#lists.isEmpty(stages)}"><div th:replace="~{fragments :: stages(${stages}, '/admin/stages', ${encadrants})}"></div></div>
+</main>
+</body>
+</html>

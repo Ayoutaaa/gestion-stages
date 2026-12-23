@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Enseignants', 'enseignants', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Enseignants</h1>
+    <p class="sous-titre">Chaque enseignant suit les stages de ses étudiants.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('enseignant')}"></svg>
+        <p th:with="n=${#lists.size(enseignants)}" th:text="${n == 0} ? 'Aucun enseignant' : (${n == 1} ? '1 enseignant' : |${n} enseignants|)">enseignants</p>
+        <a class="bouton" th:href="@{/admin/enseignants/nouveau}">Ajouter un enseignant</a>
+    </div>
+</header>
+
+<main id="page">
+    <form class="recherche" th:action="@{/admin/enseignants}" method="get" role="search">
+        <input type="search" name="recherche" th:value="${recherche}" placeholder="Nom ou spécialité" aria-label="Nom ou spécialité">
+        <button class="bouton">Rechercher</button>
+    </form>
+    <p class="vide" th:if="${#lists.isEmpty(enseignants)}" th:text="${#strings.isEmpty(recherche)} ? 'Aucun enseignant. Ajoutez le premier.' : 'Aucun résultat. Essayez un autre mot.'">Vide</p>
+    <section class="cadre" th:unless="${#lists.isEmpty(enseignants)}">
+        <table class="liste">
+            <caption class="invisible">Enseignants</caption>
+            <thead><tr><th>Enseignant</th><th>Spécialité</th><th>Téléphone</th><th>Étudiants suivis</th><th><span class="invisible">Actions</span></th></tr></thead>
+            <tbody>
+            <tr th:each="enseignant : ${enseignants}">
+                <td data-titre="Enseignant">
+                    <strong class="fort" th:text="${enseignant.nomComplet}">Nom</strong>
+                    <span class="discret" th:text="${enseignant.email}">Email</span>
+                    <span class="statut alerte" th:unless="${avecCompte.contains(enseignant.id)}">Sans mot de passe</span>
+                </td>
+                <td data-titre="Spécialité" th:text="${enseignant.specialite}">Spécialité</td>
+                <td data-titre="Téléphone" th:text="${enseignant.telephone}">Téléphone</td>
+                <td data-titre="Étudiants suivis" th:text="${etudiantsSuivis[enseignant.id]} ?: 'Aucun'">Noms</td>
+                <td class="gestes">
+                    <a th:href="@{/admin/enseignants/{id}/modifier(id=${enseignant.id})}">Modifier<span class="invisible" th:text="${' ' + enseignant.nomComplet}"></span></a>
+                    <form th:action="@{/admin/enseignants/{id}/supprimer(id=${enseignant.id})}" method="post" data-action="Supprimer"
+                          th:data-confirmer="|Supprimer ${enseignant.nomComplet} ?|">
+                        <button class="lien danger">Supprimer<span class="invisible" th:text="${' ' + enseignant.nomComplet}"></span></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

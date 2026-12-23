@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page indisponible - Gestion des stages</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/stages.css}">
+</head>
+<body class="affiche">
+<main class="accueil seul" th:switch="${status}">
+    <svg th:replace="~{escalier :: dessin}"></svg>
+    <th:block th:case="404">
+        <h1>Cette page est introuvable</h1>
+        <p>L'adresse n'existe pas, ou la page ne fait pas partie de votre espace.</p>
+    </th:block>
+    <th:block th:case="403">
+        <h1>Cet espace est réservé</h1>
+        <p>Votre compte n'a pas le droit d'ouvrir cette page. Si votre session est ancienne, reconnectez-vous.</p>
+    </th:block>
+    <th:block th:case="*">
+        <h1>L'application a rencontré un problème</h1>
+        <p>Votre demande n'a pas abouti. Revenez à l'accueil et réessayez.</p>
+    </th:block>
+    <p><a class="bouton" th:href="@{/}">Revenir à l'accueil</a></p>
+</main>
+</body>
+</html>

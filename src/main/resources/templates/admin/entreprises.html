@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Entreprises', 'entreprises', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Entreprises d'accueil</h1>
+    <p class="sous-titre">Les entreprises qui reçoivent vos étudiants.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('entreprise')}"></svg>
+        <p th:with="n=${#lists.size(entreprises)}" th:text="${n == 0} ? 'Aucune entreprise' : (${n == 1} ? '1 entreprise' : |${n} entreprises|)">entreprises</p>
+        <a class="bouton" th:href="@{/admin/entreprises/nouvelle}">Ajouter une entreprise</a>
+    </div>
+</header>
+
+<main id="page">
+    <form class="recherche" th:action="@{/admin/entreprises}" method="get" role="search">
+        <input type="search" name="recherche" th:value="${recherche}" placeholder="Nom ou secteur" aria-label="Nom ou secteur">
+        <button class="bouton">Rechercher</button>
+    </form>
+    <p class="vide" th:if="${#lists.isEmpty(entreprises)}" th:text="${#strings.isEmpty(recherche)} ? 'Aucune entreprise. Ajoutez la première.' : 'Aucun résultat. Essayez un autre mot.'">Vide</p>
+    <section class="cadre" th:unless="${#lists.isEmpty(entreprises)}">
+        <table class="liste">
+            <caption class="invisible">Entreprises</caption>
+            <thead><tr><th>Entreprise</th><th>Secteur</th><th>Adresse</th><th>Contact</th><th><span class="invisible">Actions</span></th></tr></thead>
+            <tbody>
+            <tr th:each="entreprise : ${entreprises}">
+                <td data-titre="Entreprise"><strong class="fort" th:text="${entreprise.nom}">Nom</strong></td>
+                <td data-titre="Secteur" th:text="${entreprise.secteur}">Secteur</td>
+                <td data-titre="Adresse" th:text="${entreprise.adresse}">Adresse</td>
+                <td data-titre="Contact">
+                    <span th:text="${entreprise.email}">Email</span>
+                    <span class="discret" th:text="${entreprise.telephone}">Téléphone</span>
+                </td>
+                <td class="gestes">
+                    <a th:href="@{/admin/entreprises/{id}/modifier(id=${entreprise.id})}">Modifier<span class="invisible" th:text="${' ' + entreprise.nom}"></span></a>
+                    <form th:action="@{/admin/entreprises/{id}/supprimer(id=${entreprise.id})}" method="post" data-action="Supprimer"
+                          th:data-confirmer="|Supprimer ${entreprise.nom} ?|">
+                        <button class="lien danger">Supprimer<span class="invisible" th:text="${' ' + entreprise.nom}"></span></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

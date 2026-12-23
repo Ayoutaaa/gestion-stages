@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Retours', 'retours', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Les retours de votre encadrant</h1>
+    <p class="sous-titre">Ses observations, ses recommandations et les comptes rendus de réunion.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('retour')}"></svg>
+        <p th:with="n=${#lists.size(observations)}" th:text="${n == 0} ? 'Aucun retour' : (${n == 1} ? '1 retour' : |${n} retours|)">retours</p>
+    </div>
+</header>
+
+<main id="page">
+    <div class="colonnes">
+        <section class="bloc" aria-labelledby="titre-observations">
+            <h2 id="titre-observations">Observations et recommandations</h2>
+            <p class="vide" th:if="${#lists.isEmpty(observations)}">Aucun retour pour le moment.</p>
+            <ul th:replace="~{fragments :: observations(${observations})}"></ul>
+        </section>
+        <section class="bloc" aria-labelledby="titre-reunions">
+            <h2 id="titre-reunions">Réunions</h2>
+            <p class="vide" th:if="${#lists.isEmpty(reunions)}">Aucune réunion.</p>
+            <ul class="agenda">
+                <li th:each="reunion : ${reunions}">
+                    <div th:replace="~{fragments :: dateReunion(${reunion.dateHeure})}"></div>
+                    <div>
+                        <strong class="fort" th:text="${reunion.ordreDuJour} ?: 'Réunion de suivi'">Ordre du jour</strong>
+                        <p class="discret"><span th:text="${#temporals.format(reunion.dateHeure, 'HH:mm')}">10:00</span><span th:if="${reunion.lieu}" th:text="|, ${reunion.lieu}|">Lieu</span></p>
+                        <p class="texte" th:if="${reunion.compteRendu}" th:text="${reunion.compteRendu}">Compte rendu</p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

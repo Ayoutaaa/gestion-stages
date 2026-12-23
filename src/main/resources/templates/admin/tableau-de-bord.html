@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Vue d\'ensemble', 'accueil', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Vue d'ensemble</h1>
+    <p class="sous-titre">Bonjour, voici les stages de vos étudiants.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('tendance')}"></svg>
+        <p th:text="${enCours == 0} ? 'Aucun stage en cours' : |Avancement moyen des stages en cours : ${avancementMoyen} %|">Avancement moyen</p>
+        <a class="bouton" th:href="@{/admin/stages/nouveau}">Ajouter un stage</a>
+    </div>
+</header>
+
+<main id="page">
+    <div class="chiffres">
+        <a class="chiffre" th:href="@{/admin/stages}">
+            <span>Stages au total</span><strong th:text="${total}">0</strong>
+            <small th:text="${entreprises > 1} ? |Dans ${entreprises} entreprises| : |Dans ${entreprises} entreprise|">Entreprises</small>
+            <svg th:replace="~{fragments :: icone('stage')}"></svg>
+        </a>
+        <a class="chiffre" th:href="@{/admin/stages(statut='EN_COURS')}">
+            <span>Stages en cours</span><strong th:text="${enCours}">0</strong>
+            <small th:if="${enCours > 0}"><b class="bien" th:text="|${enCours - enRetard} dans les temps|">Dans les temps</b> <b class="retard" th:if="${enRetard > 0}" th:text="|${enRetard} en retard|">En retard</b></small>
+            <svg th:replace="~{fragments :: icone('suivi')}"></svg>
+        </a>
+        <a class="chiffre" th:href="@{/admin/etudiants}">
+            <span>Étudiants</span><strong th:text="${etudiants}">0</strong>
+            <small><b class="retard" th:if="${sansEncadrant > 0}" th:text="|${sansEncadrant} sans encadrant|">Sans encadrant</b><b class="bien" th:if="${sansEncadrant == 0 and etudiants > 0}">Tous encadrés</b></small>
+            <svg th:replace="~{fragments :: icone('enseignant')}"></svg>
+        </a>
+        <div class="chiffre choisi">
+            <span>Prochaine réunion</span><strong th:text="${reunion != null} ? ${#temporals.format(reunion.reunion.dateHeure, 'd MMMM')} : 'Aucune'">Date</strong>
+            <small th:if="${reunion}" th:text="|${#temporals.format(reunion.reunion.dateHeure, 'HH:mm')}, ${reunion.stage.etudiant.nomComplet}|">Heure</small>
+            <svg th:replace="~{fragments :: icone('horloge')}"></svg>
+        </div>
+    </div>
+
+    <div class="colonnes graphiques">
+        <section aria-labelledby="titre-mois">
+            <h2 id="titre-mois">Étapes à finir par mois</h2>
+            <div class="carte">
+                <!-- Le tracé est calculé dans Courbe.java ; les nombres sont aussi lisibles dans la légende masquée -->
+                <svg class="graphe" viewBox="0 0 640 200" aria-hidden="true">
+                    <g th:each="repere : ${courbe.reperes}"><path class="repere" th:attr="d=|M44 ${repere.y}H620|"/><text x="32" th:attr="y=${repere.y + 4}" text-anchor="end" th:text="${repere.valeur}">0</text></g>
+                    <polygon class="aire" th:attr="points=${courbe.aire}"/>
+                    <polyline class="trait" th:attr="points=${courbe.trace}"/>
+                    <text th:each="point : ${courbe.points}" th:attr="x=${point.x}" y="184" text-anchor="middle" th:classappend="${point.actuel} ? 'actuel'" th:text="${point.nom}">Mois</text>
+                    <g th:each="point : ${courbe.points}" th:if="${point.actuel}">
+                        <circle th:attr="cx=${point.x}, cy=${point.y}" r="4.5"/>
+                        <rect class="bulle" th:attr="x=${point.x - 72}, y=${point.y - 37}" width="124" height="25" rx="6"/>
+                        <text class="actuel" th:attr="x=${point.x - 10}, y=${point.y - 20}" text-anchor="middle" th:text="${point.nombre > 1} ? |${point.nombre} étapes ce mois-ci| : |${point.nombre} étape ce mois-ci|">Ce mois-ci</text>
+                    </g>
+                </svg>
+                <ul class="invisible"><li th:each="point : ${courbe.points}" th:text="|${point.nom} : ${point.nombre}|">Mois</li></ul>
+            </div>
+        </section>
+        <section aria-labelledby="titre-statuts">
+            <h2 id="titre-statuts">Statut des stages</h2>
+            <div class="carte statuts">
+                <p class="vide" th:if="${total == 0}">Aucun stage pour le moment.</p>
+                <svg class="donut" viewBox="0 0 120 120" aria-hidden="true" th:if="${total > 0}">
+                    <!-- Chaque arc commence là où le précédent s'arrête -->
+                    <circle th:each="part : ${parStatut}" th:if="${part.nombre > 0}" cx="60" cy="60" r="41" th:attr="pathLength=${total}, stroke-dasharray=|${part.nombre} ${total}|, stroke-dashoffset=${-part.avant}"
+                            th:class="|s-${#strings.toLowerCase(part.statut)}|"/>
+                </svg>
+                <ul class="legende">
+                    <li th:each="part : ${parStatut}"><a th:href="@{/admin/stages(statut=${part.statut})}">
+                        <span class="puce" th:classappend="|s-${#strings.toLowerCase(part.statut)}|" aria-hidden="true"></span>
+                        <span th:text="#{${'statutStage.' + part.statut}}">Statut</span>
+                        <strong th:text="${part.nombre}">0</strong></a></li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <section aria-labelledby="titre-suivi">
+        <h2 id="titre-suivi">Suivi des stages</h2>
+        <p class="vide" th:if="${#lists.isEmpty(suivis)}">Aucun stage. Ajoutez le premier pour le suivre ici.</p>
+        <div th:unless="${#lists.isEmpty(suivis)}"><div th:replace="~{fragments :: stages(${suivis}, '/admin/stages', ${encadrants})}"></div></div>
+    </section>
+</main>
+</body>
+</html>

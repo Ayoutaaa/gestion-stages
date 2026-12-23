@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre, actif, entete, contenu)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titre} - Gestion des stages|">Gestion des stages</title>
+    <link rel="preload" th:href="@{/fonts/roboto.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/stages.css}">
+    <script th:src="@{/js/stages.js}" defer></script>
+</head>
+<body>
+<a class="evitement" href="#page">Aller au contenu</a>
+
+<!-- Le menu de gauche ; sur téléphone, il passe en haut de la page -->
+<div class="cote">
+    <a class="marque" th:href="@{/}">
+        <svg viewBox="0 0 30 26" aria-hidden="true"><path d="M4 23v-7M15 23V4"/><path d="M26 23V11"/></svg>
+        <span>Gestion des stages</span>
+    </a>
+    <nav aria-label="Navigation principale">
+        <ul class="menu" th:switch="${moi.role.name()}">
+        <th:block th:case="'ADMIN'">
+            <li><a th:href="@{/admin}" th:aria-current="${actif == 'accueil'} ? 'page'"><svg th:replace="~{fragments :: icone('accueil')}"></svg>Vue d'ensemble</a></li>
+            <li><a th:href="@{/admin/stages}" th:aria-current="${actif == 'stages'} ? 'page'"><svg th:replace="~{fragments :: icone('stage')}"></svg>Stages</a></li>
+            <li><a th:href="@{/admin/etudiants}" th:aria-current="${actif == 'etudiants'} ? 'page'"><svg th:replace="~{fragments :: icone('etudiant')}"></svg>Étudiants</a></li>
+            <li><a th:href="@{/admin/enseignants}" th:aria-current="${actif == 'enseignants'} ? 'page'"><svg th:replace="~{fragments :: icone('enseignant')}"></svg>Enseignants</a></li>
+            <li><a th:href="@{/admin/entreprises}" th:aria-current="${actif == 'entreprises'} ? 'page'"><svg th:replace="~{fragments :: icone('entreprise')}"></svg>Entreprises</a></li>
+        </th:block>
+        <th:block th:case="'ENSEIGNANT'">
+            <li><a th:href="@{/enseignant}" th:aria-current="${actif == 'accueil'} ? 'page'"><svg th:replace="~{fragments :: icone('etudiant')}"></svg>Mes étudiants</a></li>
+            <li><a th:href="@{/enseignant/reunions}" th:aria-current="${actif == 'reunions'} ? 'page'"><svg th:replace="~{fragments :: icone('reunion')}"></svg>Réunions</a></li>
+        </th:block>
+        <th:block th:case="'ETUDIANT'">
+            <li><a th:href="@{/etudiant}" th:aria-current="${actif == 'accueil'} ? 'page'"><svg th:replace="~{fragments :: icone('stage')}"></svg>Mon stage</a></li>
+            <li><a th:href="@{/etudiant/avancement}" th:aria-current="${actif == 'avancement'} ? 'page'"><svg th:replace="~{fragments :: icone('avancement')}"></svg>Avancement</a></li>
+            <li><a th:href="@{/etudiant/livrables}" th:aria-current="${actif == 'livrables'} ? 'page'"><svg th:replace="~{fragments :: icone('livrable')}"></svg>Livrables</a></li>
+            <li><a th:href="@{/etudiant/retours}" th:aria-current="${actif == 'retours'} ? 'page'"><svg th:replace="~{fragments :: icone('retour')}"></svg>Retours</a></li>
+        </th:block>
+        </ul>
+    </nav>
+    <form class="compte" th:action="@{/deconnexion}" method="post">
+        <span class="initiale" aria-hidden="true" th:text="${#strings.substring(moi.personneId != null ? moi.nomComplet : 'Administration', 0, 1)}">A</span>
+        <p><span th:text="${moi.personneId != null} ? ${moi.nomComplet} : #{role.ADMIN}">Nom</span>
+            <button class="lien">Se déconnecter</button></p>
+    </form>
+</div>
+
+<div class="feuille">
+    <header class="titre" th:replace="${entete}"></header>
+    <div class="messages" aria-live="polite">
+        <p class="message succes" th:if="${succes}" th:text="${succes}">Enregistré</p>
+        <p class="message erreur" th:if="${erreur}" th:text="${erreur}">Erreur</p>
+    </div>
+    <main id="page" th:replace="${contenu}"></main>
+</div>
+
+<!-- Fenêtre de confirmation partagée par tous les boutons de suppression -->
+<dialog id="confirmation" class="confirmation" aria-labelledby="confirmation-texte">
+    <p id="confirmation-texte"></p>
+    <form method="dialog" class="actions">
+        <button class="bouton danger" value="oui"></button>
+        <button class="bouton secondaire" value="non" autofocus>Annuler</button>
+    </form>
+</dialog>
+</body>
+</html>
