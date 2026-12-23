@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Encadrement', 'encadrement', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Encadrement</h1>
+    <p class="sous-titre">Demandez à un enseignant d'encadrer votre stage. Il peut accepter ou refuser.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('enseignant')}"></svg>
+        <p th:text="${encadrant != null} ? |Votre encadrant : ${encadrant.nomComplet}| : 'Vous cherchez un encadrant'">Encadrant</p>
+    </div>
+</header>
+
+<main id="page">
+    <div class="colonnes">
+        <form class="bloc formulaire" th:if="${encadrant == null}" th:object="${demandeForm}" th:action="@{/etudiant/encadrement}" method="post" novalidate>
+            <h2>Envoyer une demande</h2>
+            <div th:replace="~{fragments :: erreursGenerales}"></div>
+            <div class="champ" th:with="faux=${#fields.hasErrors('enseignantId')}">
+                <label for="enseignantId">Enseignant</label>
+                <select id="enseignantId" name="enseignantId" th:aria-invalid="${faux} ? 'true'" aria-describedby="enseignantId-aide">
+                    <option value="">Choisir un enseignant</option>
+                    <option th:each="choix : ${enseignants}" th:value="${choix.id}" th:selected="${choix.id == demandeForm.enseignantId}"
+                            th:text="${choix.specialite != null} ? |${choix.nomComplet}, ${choix.specialite}| : ${choix.nomComplet}">Choix</option>
+                </select>
+                <p class="aide" id="enseignantId-aide"><span class="faute" th:each="message : ${#fields.errors('enseignantId')}" th:text="${message}">Erreur</span>
+                    <th:block th:unless="${faux}">Vous pouvez demander à plusieurs enseignants. Le premier qui accepte devient votre encadrant.</th:block></p>
+            </div>
+            <div th:replace="~{fragments :: champ('message', 'Votre message', 'textarea', 'Présentez votre sujet en quelques lignes.')}"></div>
+            <button class="bouton">Envoyer la demande</button>
+        </form>
+        <section class="bloc" th:if="${encadrant != null}" aria-labelledby="titre-encadrant">
+            <h2 id="titre-encadrant">Votre encadrant</h2>
+            <dl class="fiche">
+                <div><dt>Nom</dt><dd th:text="${encadrant.nomComplet}">Nom</dd></div>
+                <div th:if="${encadrant.specialite}"><dt>Spécialité</dt><dd th:text="${encadrant.specialite}">Spécialité</dd></div>
+                <div><dt>Email</dt><dd><a th:href="|mailto:${encadrant.email}|" th:text="${encadrant.email}">Email</a></dd></div>
+            </dl>
+        </section>
+        <section class="bloc" aria-labelledby="titre-demandes">
+            <h2 id="titre-demandes">Vos demandes</h2>
+            <p class="vide" th:if="${#lists.isEmpty(demandes)}">Aucune demande envoyée.</p>
+            <ul class="fil">
+                <li th:each="demande : ${demandes}">
+                    <p class="genre"><span th:text="${demande.enseignant.nomComplet}">Nom</span>
+                        <strong th:replace="~{fragments :: statutDemande(${demande.statut})}"></strong></p>
+                    <p class="discret" th:text="|Envoyée le ${#temporals.format(demande.dateDemande, 'd MMMM yyyy')}|">Date</p>
+                    <p class="texte" th:if="${demande.message}" th:text="${demande.message}">Message</p>
+                    <p class="texte" th:if="${demande.motif}"><span class="fort">Réponse :</span> <th:block th:text="${demande.motif}">Motif</th:block></p>
+                    <form th:if="${demande.statut.name() == 'EN_ATTENTE'}" th:action="@{/etudiant/encadrement/{id}/annuler(id=${demande.id})}" method="post">
+                        <button class="lien danger">Annuler la demande<span class="invisible" th:text="| à ${demande.enseignant.nomComplet}|"></span></button>
+                    </form>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

@@ -5,6 +5,7 @@
 <header class="titre">
     <h1>Vos étudiants</h1>
     <p class="sous-titre" th:text="|Bonjour ${moi.nomComplet}, voici les stages que vous suivez.|">Bonjour</p>
+    <a class="bouton" th:if="${demandesEnAttente > 0}" th:href="@{/enseignant/demandes}" th:text="${demandesEnAttente == 1} ? '1 demande à traiter' : |${demandesEnAttente} demandes à traiter|">Demandes</a>
     <div class="bandeau">
         <svg th:replace="~{fragments :: icone('tendance')}"></svg>
         <p th:text="${aValider == 0} ? 'Aucune étape à valider' : (${aValider == 1} ? '1 étape attend votre validation' : |${aValider} étapes attendent votre validation|)">À valider</p>

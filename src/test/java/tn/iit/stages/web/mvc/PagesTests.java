@@ -38,8 +38,10 @@ import tn.iit.stages.entity.Etape;
 import tn.iit.stages.entity.Etudiant;
 import tn.iit.stages.entity.Role;
 import tn.iit.stages.entity.Stage;
+import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.security.Utilisateur;
 import tn.iit.stages.service.CompteService;
+import tn.iit.stages.service.DemandeService;
 import tn.iit.stages.service.EnseignantService;
 import tn.iit.stages.service.EntrepriseService;
 import tn.iit.stages.service.EtudiantService;
@@ -70,6 +72,8 @@ class PagesTests {
     private StageService stageService;
     @MockitoBean
     private SuiviService suiviService;
+    @MockitoBean
+    private DemandeService demandeService;
 
     private static Utilisateur utilisateur(Role role, Long personneId) {
         return new Utilisateur(new Compte("test@exemple.tn", "secret", role, personneId), "Test");
@@ -90,6 +94,7 @@ class PagesTests {
 
         when(stageService.trouver(10L)).thenReturn(stage);
         when(stageService.trouverParEtudiant(5L)).thenReturn(stage);
+        when(etudiantService.trouver(5L)).thenReturn(etudiant);
         when(suiviService.listerEtapes(10L)).thenReturn(List.of(etape));
         when(suiviService.declarerAvancement(anyLong(), anyInt())).thenReturn(etape);
     }
@@ -149,5 +154,30 @@ class PagesTests {
                 .andExpect(model().attributeHasFieldErrors("form", "nom", "prenom", "matricule", "motDePasse"))
                 .andExpect(content().string(containsString("Écrivez le nom")));
         verify(compteService, never()).inscrireEtudiant(any(), any());
+    }
+
+    @Test
+    void unEnseignantNeChangePasLeStageDUnAutreEtNAnnuleRien() throws Exception {
+        mvc.perform(post("/enseignant/stages/10/statut").param("statut", "DEMARRE")
+                .with(user(AUTRE_ENSEIGNANT)).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/enseignant/stages/10/rejeter")
+                .with(user(AUTRE_ENSEIGNANT)).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/enseignant/stages/10/statut").param("statut", "ANNULE")
+                .with(user(ENCADRANT)).with(csrf())).andExpect(redirectedUrl("/enseignant/stages/10"));
+        verify(stageService, never()).changerStatut(anyLong(), any());
+
+        mvc.perform(post("/enseignant/stages/10/statut").param("statut", "DEMARRE")
+                .with(user(ENCADRANT)).with(csrf())).andExpect(redirectedUrl("/enseignant/stages/10"));
+        verify(stageService).changerStatut(10L, StatutStage.DEMARRE);
+    }
+
+    @Test
+    void uneDemandeSansEnseignantEstRefusee() throws Exception {
+        mvc.perform(get("/etudiant/encadrement").with(user(ETUDIANT)))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Sami Trabelsi")));
+        mvc.perform(post("/etudiant/encadrement").param("message", "Bonjour").with(user(ETUDIANT)).with(csrf()))
+                .andExpect(view().name("etudiant/encadrement"))
+                .andExpect(model().attributeHasFieldErrors("demandeForm", "enseignantId"));
+        verify(demandeService, never()).envoyer(anyLong(), any(), any());
     }
 }

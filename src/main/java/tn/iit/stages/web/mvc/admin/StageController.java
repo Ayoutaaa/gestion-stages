@@ -1,12 +1,14 @@
 package tn.iit.stages.web.mvc.admin;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -66,7 +68,6 @@ public class StageController {
         model.addAttribute("reunions", suiviService.listerReunions(id));
         model.addAttribute("observations", suiviService.listerObservations(id));
         model.addAttribute("livrables", suiviService.listerLivrables(id));
-        model.addAttribute("statuts", StatutStage.values());
         return "admin/stage";
     }
 
@@ -119,8 +120,25 @@ public class StageController {
     @PostMapping("/{id}/statut")
     public String changerStatut(@PathVariable Long id, @RequestParam StatutStage statut,
             RedirectAttributes redirection) {
-        stageService.changerStatut(id, statut);
-        redirection.addFlashAttribute("succes", "Statut du stage changé");
+        try {
+            stageService.changerStatut(id, statut);
+            redirection.addFlashAttribute("succes", "Statut du stage changé");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/admin/stages/" + id;
+    }
+
+    @PostMapping("/{id}/soutenance")
+    public String planifierSoutenance(@PathVariable Long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime date,
+            RedirectAttributes redirection) {
+        try {
+            stageService.planifierSoutenance(id, date);
+            redirection.addFlashAttribute("succes", "Soutenance planifiée");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
         return "redirect:/admin/stages/" + id;
     }
 

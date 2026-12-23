@@ -25,7 +25,7 @@ public class ModeleCommun {
     }
 
     // Dans les formulaires, un champ laissé vide devient NULL et les espaces autour des valeurs sont retirés
-    @InitBinder({"form", "etapeForm", "reunionForm", "observationForm"})
+    @InitBinder({"form", "etapeForm", "reunionForm", "observationForm", "demandeForm", "motif"})
     void nettoyerLesTextes(WebDataBinder lieur) {
         lieur.registerCustomEditor(String.class, new StringTrimmerEditor(true));
     }

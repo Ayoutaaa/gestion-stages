@@ -12,6 +12,7 @@
 
     <div class="colonnes">
         <div>
+        <section th:replace="~{fragments :: cycle(${stage}, ${'/enseignant/stages/' + stage.id}, false)}"></section>
         <section class="bloc" aria-labelledby="titre-etapes">
             <h2 id="titre-etapes">Étapes</h2>
             <p class="vide" th:if="${#lists.isEmpty(suivi.etapes)}">Aucune étape. Ajoutez la première pour organiser le stage.</p>
@@ -100,7 +101,6 @@
                 <div><dt>Entreprise</dt><dd><span th:text="${stage.entreprise.nom}">Nom</span><span class="discret" th:if="${stage.entreprise.adresse}" th:text="${stage.entreprise.adresse}">Adresse</span></dd></div>
                 <div><dt>Dates</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Dates</dd></div>
                 <div><dt>Étudiant</dt><dd><span th:text="|${stage.etudiant.nomComplet}, ${stage.etudiant.matricule}|">Nom</span><a class="discret" th:href="|mailto:${stage.etudiant.email}|" th:text="${stage.etudiant.email}">Email</a></dd></div>
-                <div><dt>Statut</dt><dd><span th:replace="~{fragments :: statutStage(${stage.statut})}"></span></dd></div>
             </dl>
         </section>
         </div>

@@ -16,6 +16,7 @@
     <path th:case="'reunion'" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>
     <path th:case="'avancement'" d="M5 20v-6M12 20V9M19 20V4"/>
     <path th:case="'livrable'" d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>
+    <path th:case="'demande'" d="M3 6h18v13H3zM3 7l9 7 9-7"/>
     <path th:case="'retour'" d="M4 5h16v11h-9l-5 4v-4H4z"/>
 </svg>
 
@@ -34,6 +35,56 @@
         </li>
     </ol>
 </figure>
+
+<!-- Le chemin du stage, de « initial » à « soutenu », avec son état actuel -->
+<div th:fragment="parcours(stage)">
+    <p th:if="${stage.statut.name() == 'ANNULE'}"><span th:replace="~{fragments :: statutStage(${stage.statut})}"></span></p>
+    <ol class="parcours" th:unless="${stage.statut.name() == 'ANNULE'}">
+        <li th:each="etat : ${T(tn.iit.stages.entity.StatutStage).values()}" th:unless="${etat.name() == 'ANNULE'}"
+            th:class="${etat.ordinal() < stage.statut.ordinal()} ? 'passe'" th:aria-current="${etat == stage.statut} ? 'step'"
+            th:text="#{${'statutStage.' + etat}}">État</li>
+    </ol>
+</div>
+
+<!-- Le parcours et les boutons de l'état suivant. adresse : page du stage ; admin : montre aussi l'annulation -->
+<section th:fragment="cycle(stage, adresse, admin)" class="bloc" aria-labelledby="titre-cycle"
+         th:with="statut=${stage.statut.name()}, prochain=${stage.statut.prochain()}">
+    <h2 id="titre-cycle">État du stage</h2>
+    <div th:replace="~{fragments :: parcours(${stage})}"></div>
+    <p class="fort" th:if="${stage.dateSoutenance}" th:text="|Soutenance le ${#temporals.format(stage.dateSoutenance, 'd MMMM yyyy')} à ${#temporals.format(stage.dateSoutenance, 'HH:mm')}|">Soutenance</p>
+    <p class="vide" th:if="${statut == 'INITIAL'}">Le stage attend un encadrant. L'étudiant peut envoyer des demandes aux enseignants<th:block th:if="${admin}">, ou vous pouvez <a th:href="@{/admin/etudiants}">affecter un encadrant</a> vous-même</th:block>.</p>
+
+    <form class="ligne" th:if="${statut == 'PRET_SOUTENANCE' or statut == 'SOUTENANCE_PLANIFIEE'}" th:action="@{${adresse} + '/soutenance'}" method="post">
+        <input type="datetime-local" name="date" required aria-label="Date et heure de la soutenance"
+               th:value="${stage.dateSoutenance != null} ? ${#temporals.format(stage.dateSoutenance, 'yyyy-MM-dd''T''HH:mm')}">
+        <button class="bouton" th:classappend="${statut == 'SOUTENANCE_PLANIFIEE'} ? 'secondaire'" th:text="${statut == 'SOUTENANCE_PLANIFIEE'} ? 'Changer la date' : 'Planifier la soutenance'">Planifier</button>
+    </form>
+    <div class="actions">
+        <form th:if="${prochain != null and statut != 'INITIAL' and statut != 'PRET_SOUTENANCE'}" th:action="@{${adresse} + '/statut'}" method="post">
+            <input type="hidden" name="statut" th:value="${prochain}">
+            <button class="bouton" th:text="#{${'actionStage.' + prochain}}">Avancer</button>
+        </form>
+        <form th:if="${admin and statut == 'ANNULE'}" th:action="@{${adresse} + '/statut'}" method="post">
+            <input type="hidden" name="statut" value="INITIAL">
+            <button class="bouton">Réactiver le stage</button>
+        </form>
+        <form th:if="${admin and statut != 'ANNULE' and statut != 'SOUTENU'}" th:action="@{${adresse} + '/statut'}" method="post"
+              data-action="Annuler le stage" data-confirmer="Annuler ce stage ? Si vous le réactivez, il reprendra depuis le début.">
+            <input type="hidden" name="statut" value="ANNULE">
+            <button class="bouton secondaire">Annuler le stage</button>
+        </form>
+    </div>
+    <details class="tiroir" th:if="${!admin and statut == 'AFFECTE'}">
+        <summary>Rejeter l'affectation</summary>
+        <form th:action="@{${adresse} + '/rejeter'}" method="post">
+            <div class="champ">
+                <label for="motif">Motif, facultatif</label>
+                <textarea id="motif" name="motif" rows="3" maxlength="500"></textarea>
+            </div>
+            <button class="bouton danger">Rejeter</button>
+        </form>
+    </details>
+</section>
 
 <!-- Les stages, un par ligne. adresse : page qui ouvre un stage ; encadrants : leurs noms d'après l'identifiant de l'étudiant, ou null pour ne pas les montrer -->
 <div th:fragment="stages(suivis, adresse, encadrants)" class="cadre">
@@ -62,6 +113,9 @@
 
 <span th:fragment="statutEtape(statut)" class="statut" th:classappend="|e-${#strings.toLowerCase(statut)}|"
       th:text="#{${'statutEtape.' + statut}}">Statut</span>
+
+<span th:fragment="statutDemande(statut)" class="statut" th:classappend="|d-${#strings.toLowerCase(statut)}|"
+      th:text="#{${'statutDemande.' + statut}}">Statut</span>
 
 <!-- Un champ de formulaire : libellé, saisie, aide et erreur. À utiliser dans une balise th:object -->
 <div th:fragment="champ(nom, libelle, type, aide)" class="champ" th:with="faux=${#fields.hasErrors(nom)}">

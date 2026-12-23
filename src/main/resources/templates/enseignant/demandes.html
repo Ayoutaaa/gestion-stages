@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Demandes', 'demandes', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Demandes d'encadrement</h1>
+    <p class="sous-titre">Des étudiants vous demandent de les encadrer. Vous êtes libre d'accepter ou de refuser.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('demande')}"></svg>
+        <p th:with="n=${#lists.size(enAttente)}" th:text="${n == 0} ? 'Aucune demande en attente' : (${n == 1} ? '1 demande en attente' : |${n} demandes en attente|)">demandes en attente</p>
+    </div>
+</header>
+
+<main id="page">
+    <section aria-labelledby="titre-attente" th:unless="${#lists.isEmpty(enAttente)}">
+        <h2 id="titre-attente">À traiter</h2>
+        <ul class="demandes">
+            <li class="bloc" th:each="demande : ${enAttente}" th:with="etudiant=${demande.etudiant}, stage=${stages[demande.etudiant.id]}">
+                <div>
+                    <h3 th:text="${etudiant.nomComplet}">Nom</h3>
+                    <p class="discret"><span th:text="${etudiant.matricule}">Matricule</span><span th:if="${etudiant.filiere}" th:text="|, ${etudiant.filiere}|">Filière</span>,
+                        <a th:href="|mailto:${etudiant.email}|" th:text="${etudiant.email}">Email</a></p>
+                    <p class="discret" th:text="|Reçue le ${#temporals.format(demande.dateDemande, 'd MMMM yyyy')}|">Date</p>
+                </div>
+                <p th:if="${stage}"><span class="fort" th:text="${stage.sujet}">Sujet</span><br><span class="discret" th:text="|Chez ${stage.entreprise.nom}|">Entreprise</span></p>
+                <p class="vide" th:unless="${stage}">Pas encore de stage enregistré.</p>
+                <p class="texte" th:if="${demande.message}" th:text="${demande.message}">Message</p>
+                <form th:action="@{/enseignant/demandes/{id}/accepter(id=${demande.id})}" method="post">
+                    <button class="bouton">Accepter<span class="invisible" th:text="| ${etudiant.nomComplet}|"></span></button>
+                </form>
+                <details class="tiroir">
+                    <summary>Refuser<span class="invisible" th:text="| ${etudiant.nomComplet}|"></span></summary>
+                    <form th:action="@{/enseignant/demandes/{id}/refuser(id=${demande.id})}" method="post">
+                        <div class="champ">
+                            <label th:for="|motif-${demande.id}|">Motif, facultatif</label>
+                            <textarea name="motif" rows="3" maxlength="500" th:id="|motif-${demande.id}|"></textarea>
+                        </div>
+                        <button class="bouton danger">Refuser la demande</button>
+                    </form>
+                </details>
+            </li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="titre-traitees">
+        <h2 id="titre-traitees">Déjà traitées</h2>
+        <p class="vide" th:if="${#lists.isEmpty(traitees)}">Aucune demande traitée pour le moment.</p>
+        <div class="cadre" th:unless="${#lists.isEmpty(traitees)}">
+            <table class="liste">
+                <thead><tr><th>Étudiant</th><th>Reçue le</th><th>Réponse</th><th>Motif</th></tr></thead>
+                <tbody>
+                <tr th:each="demande : ${traitees}">
+                    <td data-titre="Étudiant"><strong th:text="${demande.etudiant.nomComplet}">Nom</strong> <span class="discret" th:text="${demande.etudiant.matricule}">Matricule</span></td>
+                    <td data-titre="Reçue le" th:text="${#temporals.format(demande.dateDemande, 'd MMMM yyyy')}">Date</td>
+                    <td data-titre="Réponse"><span th:replace="~{fragments :: statutDemande(${demande.statut})}"></span></td>
+                    <td data-titre="Motif" th:text="${demande.motif}">Motif</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
