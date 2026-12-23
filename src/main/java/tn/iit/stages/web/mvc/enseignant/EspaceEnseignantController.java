@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import jakarta.validation.Valid;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import tn.iit.stages.entity.Enseignant;
@@ -26,9 +28,11 @@ import tn.iit.stages.entity.Etape;
 import tn.iit.stages.entity.Observation;
 import tn.iit.stages.entity.Reunion;
 import tn.iit.stages.entity.Stage;
+import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
 import tn.iit.stages.security.Utilisateur;
+import tn.iit.stages.service.DemandeService;
 import tn.iit.stages.service.EtudiantService;
 import tn.iit.stages.service.StageService;
 import tn.iit.stages.service.SuiviService;
@@ -45,15 +49,21 @@ public class EspaceEnseignantController {
     public record RendezVous(Reunion reunion, Stage stage) {
     }
 
+    // Annuler ou réactiver un stage reste réservé à l'administrateur
+    private static final Set<StatutStage> STATUTS_PERMIS = Set.of(
+            StatutStage.DEMARRE, StatutStage.EN_COURS, StatutStage.PRET_SOUTENANCE, StatutStage.SOUTENU);
+
     private final EtudiantService etudiantService;
     private final StageService stageService;
     private final SuiviService suiviService;
+    private final DemandeService demandeService;
 
     public EspaceEnseignantController(EtudiantService etudiantService, StageService stageService,
-            SuiviService suiviService) {
+            SuiviService suiviService, DemandeService demandeService) {
         this.etudiantService = etudiantService;
         this.stageService = stageService;
         this.suiviService = suiviService;
+        this.demandeService = demandeService;
     }
 
     // ----- Consulter -----
@@ -68,6 +78,7 @@ public class EspaceEnseignantController {
         model.addAttribute("suivis", suivis);
         model.addAttribute("sansStage", etudiantService.listerParEncadrant(moi.getPersonneId()).stream()
                 .filter(etudiant -> !enStage.contains(etudiant.getId())).toList());
+        model.addAttribute("demandesEnAttente", demandeService.compterEnAttente(moi.getPersonneId()));
         model.addAttribute("aValider", suivis.stream().mapToLong(StageSuivi::aValider).sum());
         model.addAttribute("prochaines", agenda(moi).stream()
                 .filter(rendezVous -> rendezVous.reunion().getDateHeure().isAfter(LocalDateTime.now()))
@@ -89,6 +100,53 @@ public class EspaceEnseignantController {
     @GetMapping("/stages/{id}")
     public String stage(@PathVariable Long id, @AuthenticationPrincipal Utilisateur moi, Model model) {
         return fiche(monStage(id, moi), model, null);
+    }
+
+    // ----- Cycle de vie du stage -----
+
+    @PostMapping("/stages/{id}/statut")
+    public String changerStatut(@PathVariable Long id, @RequestParam StatutStage statut,
+            @AuthenticationPrincipal Utilisateur moi, RedirectAttributes redirection) {
+        monStage(id, moi);
+        try {
+            if (!STATUTS_PERMIS.contains(statut)) {
+                throw new RegleMetierException("Ce changement est réservé à l'administrateur");
+            }
+            stageService.changerStatut(id, statut);
+            redirection.addFlashAttribute("succes", "Statut du stage changé");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    @PostMapping("/stages/{id}/soutenance")
+    public String planifierSoutenance(@PathVariable Long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime date,
+            @AuthenticationPrincipal Utilisateur moi, RedirectAttributes redirection) {
+        monStage(id, moi);
+        try {
+            stageService.planifierSoutenance(id, date);
+            redirection.addFlashAttribute("succes", "Soutenance planifiée");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    @PostMapping("/stages/{id}/rejeter")
+    public String rejeter(@PathVariable Long id, @RequestParam(required = false) String motif,
+            @AuthenticationPrincipal Utilisateur moi, RedirectAttributes redirection) {
+        Stage stage = monStage(id, moi);
+        try {
+            demandeService.rejeterAffectation(id, motif);
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+            return "redirect:/enseignant/stages/" + id;
+        }
+        // La fiche n'est plus accessible : le stage n'est plus suivi par cet enseignant
+        redirection.addFlashAttribute("succes", "Vous n'encadrez plus " + stage.getEtudiant().getNomComplet());
+        return "redirect:/enseignant";
     }
 
     // ----- Étapes -----

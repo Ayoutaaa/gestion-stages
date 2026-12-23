@@ -5,11 +5,18 @@
 <header class="titre">
     <h1 th:text="${stage.sujet}">Sujet</h1>
     <p class="sous-titre" th:text="|Chez ${stage.entreprise.nom}|">Entreprise</p>
-    <a class="bouton" th:href="@{/etudiant/avancement}">Déclarer mon avancement</a>
+    <a class="bouton" th:if="${stage.etudiant.encadrant == null}" th:href="@{/etudiant/encadrement}">Demander un encadrant</a>
+    <a class="bouton" th:if="${stage.statut.accepteAvancement()}" th:href="@{/etudiant/avancement}">Déclarer mon avancement</a>
 </header>
 
 <main id="page">
     <figure th:replace="~{fragments :: progression(${suivi})}"></figure>
+
+    <section class="bloc" aria-labelledby="titre-cycle">
+        <h2 id="titre-cycle">État du stage</h2>
+        <div th:replace="~{fragments :: parcours(${stage})}"></div>
+        <p class="fort" th:if="${stage.dateSoutenance}" th:text="|Soutenance le ${#temporals.format(stage.dateSoutenance, 'd MMMM yyyy')} à ${#temporals.format(stage.dateSoutenance, 'HH:mm')}|">Soutenance</p>
+    </section>
 
     <div class="chiffres">
         <div class="chiffre">
@@ -54,7 +61,6 @@
                 <div><dt>Entreprise</dt><dd><span th:text="${stage.entreprise.nom}">Nom</span><span class="discret" th:if="${stage.entreprise.adresse}" th:text="${stage.entreprise.adresse}">Adresse</span></dd></div>
                 <div><dt>Dates</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Dates</dd></div>
                 <div><dt>Encadrant</dt><dd><th:block th:if="${stage.etudiant.encadrant}"><span th:text="${stage.etudiant.encadrant.nomComplet}">Nom</span><a class="discret" th:href="|mailto:${stage.etudiant.encadrant.email}|" th:text="${stage.etudiant.encadrant.email}">Email</a></th:block><span th:unless="${stage.etudiant.encadrant}">Pas encore affecté</span></dd></div>
-                <div><dt>Statut</dt><dd><span th:replace="~{fragments :: statutStage(${stage.statut})}"></span></dd></div>
             </dl>
         </section>
     </div>

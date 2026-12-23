@@ -13,6 +13,7 @@
 
     <div class="colonnes">
         <div>
+        <section th:replace="~{fragments :: cycle(${stage}, ${'/admin/stages/' + stage.id}, true)}"></section>
         <section class="bloc" aria-labelledby="titre-infos">
             <h2 id="titre-infos">Le stage</h2>
             <p class="texte" th:if="${stage.description}" th:text="${stage.description}">Description</p>
@@ -20,17 +21,7 @@
                 <div><dt>Entreprise</dt><dd><span th:text="${stage.entreprise.nom}">Nom</span><span class="discret" th:if="${stage.entreprise.adresse}" th:text="${stage.entreprise.adresse}">Adresse</span></dd></div>
                 <div><dt>Dates</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Dates</dd></div>
                 <div><dt>Encadrant</dt><dd><th:block th:if="${stage.etudiant.encadrant}"><span th:text="${stage.etudiant.encadrant.nomComplet}">Nom</span><a class="discret" th:href="|mailto:${stage.etudiant.encadrant.email}|" th:text="${stage.etudiant.encadrant.email}">Email</a></th:block><span th:unless="${stage.etudiant.encadrant}">Pas encore affecté</span></dd></div>
-                <div><dt>Statut</dt><dd><span th:replace="~{fragments :: statutStage(${stage.statut})}"></span></dd></div>
             </dl>
-        </section>
-        <section class="bloc" aria-labelledby="titre-statut">
-            <h2 id="titre-statut">Changer le statut</h2>
-            <form class="ligne" th:action="@{/admin/stages/{id}/statut(id=${stage.id})}" method="post">
-                <select name="statut" aria-label="Statut du stage">
-                    <option th:each="choix : ${statuts}" th:value="${choix}" th:selected="${choix == stage.statut}" th:text="#{${'statutStage.' + choix}}">Statut</option>
-                </select>
-                <button class="bouton">Enregistrer</button>
-            </form>
             <form th:action="@{/admin/stages/{id}/supprimer(id=${stage.id})}" method="post" data-action="Supprimer le stage"
                   th:data-confirmer="|Supprimer le stage de ${stage.etudiant.nomComplet} ? Ses étapes, réunions, retours et livrables seront effacés aussi.|">
                 <button class="lien danger">Supprimer le stage</button>

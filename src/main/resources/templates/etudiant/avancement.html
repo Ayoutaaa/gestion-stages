@@ -4,7 +4,8 @@
 <body>
 <header class="titre">
     <h1>Avancement</h1>
-    <p class="sous-titre">Bougez un curseur, puis enregistrez.</p>
+    <p class="sous-titre" th:if="${stage.statut.accepteAvancement()}">Bougez un curseur, puis enregistrez.</p>
+    <p class="sous-titre" th:unless="${stage.statut.accepteAvancement()}">L'avancement se déclare seulement pendant le stage. Il est fermé pour le moment.</p>
 </header>
 
 <main id="page">
@@ -13,7 +14,7 @@
 
     <p class="vide" th:if="${#lists.isEmpty(suivi.etapes)}">Votre encadrant n'a pas encore défini les étapes. Vous pourrez déclarer votre avancement ensuite.</p>
     <ol class="curseurs" th:unless="${#lists.isEmpty(suivi.etapes)}">
-        <li class="bloc" th:each="etape : ${suivi.etapes}" th:with="validee=${etape.statut.name() == 'VALIDEE'}">
+        <li class="bloc" th:each="etape : ${suivi.etapes}" th:with="validee=${etape.statut.name() == 'VALIDEE'}, ouvert=${!validee and stage.statut.accepteAvancement()}">
             <div>
                 <h2 th:text="${etape.titre}">Étape</h2>
                 <p th:if="${etape.description}" th:text="${etape.description}">Description</p>
@@ -23,8 +24,8 @@
             <form th:action="@{/etudiant/avancement/{id}(id=${etape.id})}" method="post">
                 <output th:for="|curseur-${etape.id}|" th:text="|${etape.avancement} %|">0 %</output>
                 <input type="range" name="pourcentage" min="0" max="100" step="5" th:id="|curseur-${etape.id}|" th:value="${etape.avancement}"
-                       th:disabled="${validee}" th:aria-label="|Avancement de ${etape.titre}|" th:style="|--fait: ${etape.avancement}%|">
-                <button class="bouton" th:unless="${validee}">Enregistrer</button>
+                       th:disabled="${!ouvert}" th:aria-label="|Avancement de ${etape.titre}|" th:style="|--fait: ${etape.avancement}%|">
+                <button class="bouton" th:if="${ouvert}">Enregistrer</button>
                 <p class="discret" th:if="${validee}">Validée par votre encadrant, elle ne change plus.</p>
             </form>
         </li>

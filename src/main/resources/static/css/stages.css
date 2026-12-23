@@ -166,9 +166,14 @@ a.chiffre:hover { border-color: var(--bleu-clair); }
 
 .statuts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 3.5rem; padding: 1.2rem 2rem; }
 .donut { width: 9.75rem; transform: rotate(-90deg); fill: none; stroke-width: 27; }
-.s-planifie { --teinte: var(--bleu-clair); }
+/* Du bleu clair au bleu nuit, dans l'ordre du cycle de vie */
+.s-initial { --teinte: #d2e2f0; }
+.s-affecte { --teinte: var(--bleu-clair); }
+.s-demarre { --teinte: #7fa9ce; }
 .s-en_cours { --teinte: var(--bleu-moyen); }
-.s-termine { --teinte: var(--ardoise); }
+.s-pret_soutenance { --teinte: var(--bleu); }
+.s-soutenance_planifiee { --teinte: var(--bleu-nuit); }
+.s-soutenu { --teinte: var(--ardoise); }
 .s-annule { --teinte: #c3cdd7; }
 .donut circle { stroke: var(--teinte); }
 .puce { width: .65rem; aspect-ratio: 1; border-radius: 50%; background: var(--teinte); }
@@ -197,6 +202,14 @@ a.chiffre:hover { border-color: var(--bleu-clair); }
 .part { position: relative; font-weight: 700; white-space: nowrap; }
 .nom { font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
 .etat { color: var(--encre-douce); font-size: .875rem; }
+
+/* ---------- Le parcours : les états du stage, dans l'ordre ---------- */
+
+.parcours { display: flex; flex-wrap: wrap; gap: .45rem 1.5rem; }
+.parcours li { position: relative; padding: .25rem .7rem; border-radius: .35rem; box-shadow: inset 0 0 0 1.5px var(--filet); color: var(--encre-douce); font-size: .875rem; font-weight: 500; }
+.parcours li:not(:last-child)::after { content: "\203A"; position: absolute; right: -1.5rem; width: 1.5rem; text-align: center; color: var(--contour); font-weight: 700; }
+.parcours .passe { background: var(--brume-foncee); box-shadow: none; color: var(--bleu-fonce); }
+.parcours [aria-current] { background: var(--bleu); box-shadow: none; color: #fff; font-weight: 600; }
 
 /* ---------- Tableaux ---------- */
 
@@ -248,9 +261,10 @@ a.chiffre:hover { border-color: var(--bleu-clair); }
 
 .statut { display: inline-block; padding: .1rem .65rem; border-radius: .35rem; background: var(--filet-doux); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
 .statut.s-en_cours, .statut.e-en_cours { background: var(--brume-foncee); color: var(--bleu-fonce); }
-.statut.s-termine, .statut.e-validee { background: var(--bien-clair); color: var(--bien-fonce); }
+.statut.s-soutenu, .statut.e-validee, .statut.d-acceptee { background: var(--bien-clair); color: var(--bien-fonce); }
 .statut.e-terminee { background: var(--bleu); color: #fff; }
-.statut.alerte { background: var(--retard-clair); color: var(--retard-fonce); }
+.statut.d-en_attente { background: var(--brume-foncee); color: var(--bleu-fonce); }
+.statut.alerte, .statut.d-refusee { background: var(--retard-clair); color: var(--retard-fonce); }
 
 /* ---------- Formulaires ---------- */
 
@@ -267,12 +281,13 @@ a.chiffre:hover { border-color: var(--bleu-clair); }
 .aide { min-height: 1.4em; font-size: .875rem; line-height: 1.4; color: var(--encre-douce); }
 .faute { display: block; color: var(--retard); font-weight: 600; }
 
-input:not([type=radio], [type=range]), select, textarea { width: 100%; min-height: 2.75rem; padding: .55rem .8rem; border: 1.5px solid var(--contour); border-radius: .44rem; background: #fff; color: var(--encre); font: inherit; }
+input:not([type=radio], [type=range], [type=hidden]), select, textarea { width: 100%; min-height: 2.75rem; padding: .55rem .8rem; border: 1.5px solid var(--contour); border-radius: .44rem; background: #fff; color: var(--encre); font: inherit; }
 textarea { resize: vertical; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgb(58 108 156 / .3); outline-offset: 0; border-color: var(--bleu); border-radius: .44rem; }
 [aria-invalid=true] { border-color: var(--retard) !important; border-width: 2px !important; }
 
 .ligne { display: flex; gap: .6rem; align-items: center; }
+.ligne .bouton { flex-shrink: 0; }
 .ligne select { min-height: 2.3rem; padding-block: .25rem; min-width: 9rem; }
 .recherche { display: flex; gap: .6rem; max-width: 32rem; }
 
@@ -314,6 +329,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .agenda .gestes { margin-top: .35rem; }
 .calendrier { display: grid; justify-items: center; width: 3.4rem; padding: .4rem 0 .35rem; border-radius: .44rem; background: var(--brume-foncee); color: var(--bleu-fonce); font-size: .8125rem; font-weight: 500; line-height: 1.2; }
 .calendrier .jour { font-size: 1.3125rem; font-weight: 700; }
+
+/* Une carte par demande d'encadrement */
+.demandes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1.25rem; }
+.demandes h3 { margin: 0; font-size: 1.0625rem; line-height: 1.3; font-weight: 600; }
 
 /* ---------- Déclarer l'avancement ---------- */
 

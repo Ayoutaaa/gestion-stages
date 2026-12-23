@@ -29,10 +29,12 @@
         </th:block>
         <th:block th:case="'ENSEIGNANT'">
             <li><a th:href="@{/enseignant}" th:aria-current="${actif == 'accueil'} ? 'page'"><svg th:replace="~{fragments :: icone('etudiant')}"></svg>Mes étudiants</a></li>
+            <li><a th:href="@{/enseignant/demandes}" th:aria-current="${actif == 'demandes'} ? 'page'"><svg th:replace="~{fragments :: icone('demande')}"></svg>Demandes</a></li>
             <li><a th:href="@{/enseignant/reunions}" th:aria-current="${actif == 'reunions'} ? 'page'"><svg th:replace="~{fragments :: icone('reunion')}"></svg>Réunions</a></li>
         </th:block>
         <th:block th:case="'ETUDIANT'">
             <li><a th:href="@{/etudiant}" th:aria-current="${actif == 'accueil'} ? 'page'"><svg th:replace="~{fragments :: icone('stage')}"></svg>Mon stage</a></li>
+            <li><a th:href="@{/etudiant/encadrement}" th:aria-current="${actif == 'encadrement'} ? 'page'"><svg th:replace="~{fragments :: icone('enseignant')}"></svg>Encadrement</a></li>
             <li><a th:href="@{/etudiant/avancement}" th:aria-current="${actif == 'avancement'} ? 'page'"><svg th:replace="~{fragments :: icone('avancement')}"></svg>Avancement</a></li>
             <li><a th:href="@{/etudiant/livrables}" th:aria-current="${actif == 'livrables'} ? 'page'"><svg th:replace="~{fragments :: icone('livrable')}"></svg>Livrables</a></li>
             <li><a th:href="@{/etudiant/retours}" th:aria-current="${actif == 'retours'} ? 'page'"><svg th:replace="~{fragments :: icone('retour')}"></svg>Retours</a></li>
