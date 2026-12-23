@@ -6,8 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import tn.iit.stages.entity.Etudiant;
+import tn.iit.stages.entity.StatutDemande;
+import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
+import tn.iit.stages.repository.DemandeRepository;
 import tn.iit.stages.repository.EtudiantRepository;
 import tn.iit.stages.repository.StageRepository;
 
@@ -17,12 +20,14 @@ public class EtudiantService {
 
     private final EtudiantRepository etudiants;
     private final StageRepository stages;
+    private final DemandeRepository demandes;
     private final EnseignantService enseignantService;
 
-    public EtudiantService(EtudiantRepository etudiants, StageRepository stages,
+    public EtudiantService(EtudiantRepository etudiants, StageRepository stages, DemandeRepository demandes,
                            EnseignantService enseignantService) {
         this.etudiants = etudiants;
         this.stages = stages;
+        this.demandes = demandes;
         this.enseignantService = enseignantService;
     }
 
@@ -39,6 +44,12 @@ public class EtudiantService {
     @Transactional(readOnly = true)
     public Etudiant trouver(Long id) {
         return etudiants.findById(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Étudiant introuvable : " + id));
+    }
+
+    /** Comme trouver, mais les autres modifications de cet étudiant attendent la fin de celle-ci. */
+    public Etudiant verrouiller(Long id) {
+        return etudiants.verrouiller(id)
                 .orElseThrow(() -> new RessourceIntrouvableException("Étudiant introuvable : " + id));
     }
 
@@ -59,9 +70,15 @@ public class EtudiantService {
         return etudiant;
     }
 
+    // Un stage « initial » devient « affecté », et les demandes encore en attente n'ont plus d'objet
     public Etudiant affecterEncadrant(Long etudiantId, Long enseignantId) {
         Etudiant etudiant = trouver(etudiantId);
         etudiant.setEncadrant(enseignantService.trouver(enseignantId));
+        stages.findByEtudiantId(etudiantId)
+                .filter(stage -> stage.getStatut() == StatutStage.INITIAL)
+                .ifPresent(stage -> stage.setStatut(StatutStage.AFFECTE));
+        demandes.findByEtudiantIdAndStatut(etudiantId, StatutDemande.EN_ATTENTE)
+                .forEach(demande -> demande.repondre(StatutDemande.ANNULEE, null));
         return etudiant;
     }
 
@@ -70,6 +87,7 @@ public class EtudiantService {
         if (stages.existsByEtudiantId(id)) {
             throw new RegleMetierException("Cet étudiant a un stage : suppression impossible");
         }
+        demandes.deleteByEtudiantId(id);
         etudiants.delete(etudiant);
     }
 
