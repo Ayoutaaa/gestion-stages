@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page(${id != null} ? 'Modifier l\'étudiant' : 'Ajouter un étudiant', 'etudiants', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1 th:text="${id != null} ? 'Modifier l\'étudiant' : 'Ajouter un étudiant'">Ajouter un étudiant</h1>
+    <p class="sous-titre">L'étudiant se connecte avec cet email et ce mot de passe.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('etudiant')}"></svg>
+        <p th:if="${id == null}">Nouveau compte étudiant</p>
+        <p th:unless="${id == null}" th:text="|${form.prenom} ${form.nom}|">Nom</p>
+    </div>
+</header>
+
+<main id="page" class="etroit">
+    <form class="bloc formulaire" th:object="${form}" method="post" novalidate
+          th:action="${id != null} ? @{/admin/etudiants/{id}/modifier(id=${id})} : @{/admin/etudiants/nouveau}">
+        <div th:replace="~{fragments :: erreursGenerales}"></div>
+        <div class="grille">
+            <div th:replace="~{fragments :: champ('prenom', 'Prénom', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('nom', 'Nom', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('email', 'Email', 'email', null)}"></div>
+            <div th:replace="~{fragments :: champ('telephone', 'Téléphone', 'tel', null)}"></div>
+            <div th:replace="~{fragments :: champ('matricule', 'Matricule', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('filiere', 'Filière', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('motDePasse', 'Mot de passe', 'password', (${id != null} ? 'Laissez vide pour garder le mot de passe actuel' : 'Au moins 8 caractères, à transmettre à la personne'))}"></div>
+        </div>
+        <div class="actions">
+            <button class="bouton" th:text="${id != null} ? 'Enregistrer' : 'Ajouter l\'étudiant'">Enregistrer</button>
+            <a class="bouton secondaire" th:href="@{/admin/etudiants}">Annuler</a>
+        </div>
+    </form>
+
+    <section th:unless="${#lists.isEmpty(inscrits)}" aria-labelledby="titre-inscrits">
+        <div class="ligne-titre"><h2 id="titre-inscrits">Étudiants déjà inscrits</h2><a th:href="@{/admin/etudiants}">Voir tous les étudiants</a></div>
+        <div class="cadre">
+            <table class="liste">
+                <thead><tr><th>Étudiant</th><th>Matricule</th><th>Filière</th><th>Encadrant</th><th><span class="invisible">Actions</span></th></tr></thead>
+                <tbody>
+                <tr th:each="inscrit : ${inscrits}">
+                    <td data-titre="Étudiant" class="fort" th:text="${inscrit.nomComplet}">Étudiant</td>
+                    <td data-titre="Matricule" th:text="${inscrit.matricule}">Matricule</td>
+                    <td data-titre="Filière" th:text="${inscrit.filiere}">Filière</td>
+                    <td data-titre="Encadrant" th:text="${inscrit.encadrant != null} ? ${inscrit.encadrant.nomComplet} : 'Pas encore affecté'">Encadrant</td>
+                    <td class="gestes"><a th:href="@{/admin/etudiants/{id}/modifier(id=${inscrit.id})}">Modifier<span class="invisible" th:text="${' ' + inscrit.nomComplet}"></span></a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

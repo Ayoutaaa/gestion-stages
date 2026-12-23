@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Mes étudiants', 'accueil', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Vos étudiants</h1>
+    <p class="sous-titre" th:text="|Bonjour ${moi.nomComplet}, voici les stages que vous suivez.|">Bonjour</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('tendance')}"></svg>
+        <p th:text="${aValider == 0} ? 'Aucune étape à valider' : (${aValider == 1} ? '1 étape attend votre validation' : |${aValider} étapes attendent votre validation|)">À valider</p>
+    </div>
+</header>
+
+<main id="page">
+    <div class="chiffres" th:with="retards=${#lists.size(suivis.?[enRetard()])}">
+        <div class="chiffre"><span>Stages suivis</span><strong th:text="${#lists.size(suivis)}">0</strong><svg th:replace="~{fragments :: icone('stage')}"></svg></div>
+        <div class="chiffre"><span>En retard</span><strong th:text="${retards}">0</strong><svg th:replace="~{fragments :: icone('alerte')}"></svg></div>
+        <div class="chiffre"><span>Encore sans stage</span><strong th:text="${#lists.size(sansStage)}">0</strong><svg th:replace="~{fragments :: icone('etudiant')}"></svg></div>
+        <div class="chiffre choisi" th:with="premiere=${#lists.isEmpty(prochaines) ? null : prochaines[0]}">
+            <span>Prochaine réunion</span>
+            <strong th:text="${premiere != null} ? ${#temporals.format(premiere.reunion.dateHeure, 'd MMMM')} : 'Aucune'">Date</strong>
+            <small th:if="${premiere}" th:text="|${#temporals.format(premiere.reunion.dateHeure, 'HH:mm')}, ${premiere.stage.etudiant.nomComplet}|">Heure</small>
+            <svg th:replace="~{fragments :: icone('horloge')}"></svg>
+        </div>
+    </div>
+
+    <section aria-labelledby="titre-suivi">
+        <h2 id="titre-suivi">Suivi des stages</h2>
+        <p class="vide" th:if="${#lists.isEmpty(suivis)}">Aucun de vos étudiants n'a de stage pour le moment.</p>
+        <div th:unless="${#lists.isEmpty(suivis)}"><div th:replace="~{fragments :: stages(${suivis}, '/enseignant/stages', null)}"></div></div>
+    </section>
+
+    <div class="colonnes">
+        <section class="bloc" aria-labelledby="titre-reunions">
+            <h2 id="titre-reunions">Prochaines réunions</h2>
+            <p class="vide" th:if="${#lists.isEmpty(prochaines)}">Rien de prévu. Ouvrez la fiche d'un étudiant pour planifier une réunion.</p>
+            <ul class="agenda">
+                <li th:each="rdv : ${prochaines}">
+                    <div th:replace="~{fragments :: dateReunion(${rdv.reunion.dateHeure})}"></div>
+                    <div>
+                        <a class="fort" th:href="@{/enseignant/stages/{id}/reunions/{r}(id=${rdv.stage.id}, r=${rdv.reunion.id})}" th:text="${rdv.stage.etudiant.nomComplet}">Nom</a>
+                        <p th:text="${rdv.reunion.ordreDuJour}">Ordre du jour</p>
+                        <p class="discret"><span th:text="${#temporals.format(rdv.reunion.dateHeure, 'HH:mm')}">10:00</span><span th:if="${rdv.reunion.lieu}" th:text="|, ${rdv.reunion.lieu}|">Lieu</span></p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+        <section class="bloc" th:unless="${#lists.isEmpty(sansStage)}" aria-labelledby="titre-sans">
+            <h2 id="titre-sans">Encore sans stage</h2>
+            <ul class="fil">
+                <li th:each="etudiant : ${sansStage}"><strong class="fort" th:text="${etudiant.nomComplet}">Nom</strong>
+                    <p class="discret" th:text="${etudiant.email}">Email</p></li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

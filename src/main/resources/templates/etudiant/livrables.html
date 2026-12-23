@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Livrables', 'livrables', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Vos livrables</h1>
+    <p class="sous-titre">Déposez ici vos documents et vos liens.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('livrable')}"></svg>
+        <p th:with="n=${#lists.size(livrables)}" th:text="${n == 0} ? 'Aucun livrable déposé' : (${n == 1} ? '1 livrable déposé' : |${n} livrables déposés|)">livrables déposés</p>
+    </div>
+</header>
+
+<main id="page">
+    <div class="colonnes">
+        <form class="bloc formulaire" th:object="${form}" th:action="@{/etudiant/livrables}" method="post" novalidate>
+            <h2>Déposer un livrable</h2>
+            <div th:replace="~{fragments :: champ('titre', 'Titre', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('lien', 'Lien', 'url', 'Lien vers le document ou le dépôt : Drive, GitHub, etc. Vérifiez que votre encadrant peut l\'ouvrir.')}"></div>
+            <div th:replace="~{fragments :: champ('description', 'Description', 'textarea', null)}"></div>
+            <button class="bouton">Déposer le livrable</button>
+        </form>
+        <section class="bloc" aria-labelledby="titre-deposes">
+            <h2 id="titre-deposes">Déjà déposés</h2>
+            <p class="vide" th:if="${#lists.isEmpty(livrables)}">Rien pour le moment. Votre premier livrable apparaîtra ici.</p>
+            <ul th:replace="~{fragments :: livrables(${livrables})}"></ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

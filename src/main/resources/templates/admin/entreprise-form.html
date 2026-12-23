@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page(${id != null} ? 'Modifier l\'entreprise' : 'Ajouter une entreprise', 'entreprises', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1 th:text="${id != null} ? 'Modifier l\'entreprise' : 'Ajouter une entreprise'">Ajouter une entreprise</h1>
+    <p class="sous-titre">Elle pourra ensuite accueillir des stages.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('entreprise')}"></svg>
+        <p th:if="${id == null}">Nouvelle entreprise</p>
+        <p th:unless="${id == null}" th:text="${form.nom}">Nom</p>
+    </div>
+</header>
+
+<main id="page" class="etroit">
+    <form class="bloc formulaire" th:object="${form}" method="post" novalidate
+          th:action="${id != null} ? @{/admin/entreprises/{id}/modifier(id=${id})} : @{/admin/entreprises/nouvelle}">
+        <div th:replace="~{fragments :: erreursGenerales}"></div>
+        <div class="grille">
+            <div th:replace="~{fragments :: champ('nom', 'Nom', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('secteur', 'Secteur', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('adresse', 'Adresse', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('email', 'Email', 'email', null)}"></div>
+            <div th:replace="~{fragments :: champ('telephone', 'Téléphone', 'tel', null)}"></div>
+        </div>
+        <div class="actions">
+            <button class="bouton" th:text="${id != null} ? 'Enregistrer' : 'Ajouter l\'entreprise'">Enregistrer</button>
+            <a class="bouton secondaire" th:href="@{/admin/entreprises}">Annuler</a>
+        </div>
+    </form>
+
+    <section th:unless="${#lists.isEmpty(inscrits)}" aria-labelledby="titre-inscrits">
+        <div class="ligne-titre"><h2 id="titre-inscrits">Entreprises déjà inscrites</h2><a th:href="@{/admin/entreprises}">Voir toutes les entreprises</a></div>
+        <div class="cadre">
+            <table class="liste">
+                <thead><tr><th>Entreprise</th><th>Secteur</th><th>Adresse</th><th>Email</th><th><span class="invisible">Actions</span></th></tr></thead>
+                <tbody>
+                <tr th:each="inscrit : ${inscrits}">
+                    <td data-titre="Entreprise" class="fort" th:text="${inscrit.nom}">Entreprise</td>
+                    <td data-titre="Secteur" th:text="${inscrit.secteur}">Secteur</td>
+                    <td data-titre="Adresse" th:text="${inscrit.adresse}">Adresse</td>
+                    <td data-titre="Email" th:text="${inscrit.email}">Email</td>
+                    <td class="gestes"><a th:href="@{/admin/entreprises/{id}/modifier(id=${inscrit.id})}">Modifier<span class="invisible" th:text="${' ' + inscrit.nom}"></span></a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

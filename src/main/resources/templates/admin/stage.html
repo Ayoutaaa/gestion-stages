@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page(${stage.etudiant.nomComplet}, 'stages', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1 th:text="${stage.etudiant.nomComplet}">Nom</h1>
+    <p class="sous-titre" th:text="${stage.sujet}">Sujet</p>
+    <a class="bouton" th:href="@{/admin/stages/{id}/modifier(id=${stage.id})}">Modifier le stage</a>
+</header>
+
+<main id="page">
+    <figure th:replace="~{fragments :: progression(${suivi})}"></figure>
+
+    <div class="colonnes">
+        <div>
+        <section class="bloc" aria-labelledby="titre-infos">
+            <h2 id="titre-infos">Le stage</h2>
+            <p class="texte" th:if="${stage.description}" th:text="${stage.description}">Description</p>
+            <dl class="fiche">
+                <div><dt>Entreprise</dt><dd><span th:text="${stage.entreprise.nom}">Nom</span><span class="discret" th:if="${stage.entreprise.adresse}" th:text="${stage.entreprise.adresse}">Adresse</span></dd></div>
+                <div><dt>Dates</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Dates</dd></div>
+                <div><dt>Encadrant</dt><dd><th:block th:if="${stage.etudiant.encadrant}"><span th:text="${stage.etudiant.encadrant.nomComplet}">Nom</span><a class="discret" th:href="|mailto:${stage.etudiant.encadrant.email}|" th:text="${stage.etudiant.encadrant.email}">Email</a></th:block><span th:unless="${stage.etudiant.encadrant}">Pas encore affecté</span></dd></div>
+                <div><dt>Statut</dt><dd><span th:replace="~{fragments :: statutStage(${stage.statut})}"></span></dd></div>
+            </dl>
+        </section>
+        <section class="bloc" aria-labelledby="titre-statut">
+            <h2 id="titre-statut">Changer le statut</h2>
+            <form class="ligne" th:action="@{/admin/stages/{id}/statut(id=${stage.id})}" method="post">
+                <select name="statut" aria-label="Statut du stage">
+                    <option th:each="choix : ${statuts}" th:value="${choix}" th:selected="${choix == stage.statut}" th:text="#{${'statutStage.' + choix}}">Statut</option>
+                </select>
+                <button class="bouton">Enregistrer</button>
+            </form>
+            <form th:action="@{/admin/stages/{id}/supprimer(id=${stage.id})}" method="post" data-action="Supprimer le stage"
+                  th:data-confirmer="|Supprimer le stage de ${stage.etudiant.nomComplet} ? Ses étapes, réunions, retours et livrables seront effacés aussi.|">
+                <button class="lien danger">Supprimer le stage</button>
+            </form>
+        </section>
+        <section class="bloc" aria-labelledby="titre-livrables">
+            <h2 id="titre-livrables">Livrables</h2>
+            <p class="vide" th:if="${#lists.isEmpty(livrables)}">Aucun livrable déposé.</p>
+            <ul th:replace="~{fragments :: livrables(${livrables})}"></ul>
+        </section>
+        </div>
+        <div>
+        <section class="bloc" aria-labelledby="titre-etapes">
+            <h2 id="titre-etapes">Étapes</h2>
+            <p class="vide" th:if="${#lists.isEmpty(suivi.etapes)}">L'encadrant n'a pas encore défini les étapes.</p>
+            <ol class="etapes" th:unless="${#lists.isEmpty(suivi.etapes)}">
+                <li th:each="etape : ${suivi.etapes}">
+                    <div>
+                        <strong th:text="${etape.titre}">Titre</strong>
+                        <p th:if="${etape.description}" th:text="${etape.description}">Description</p>
+                        <p class="discret" th:if="${etape.dateValidation}" th:text="|Validée le ${#temporals.format(etape.dateValidation, 'd MMMM')}|">Date</p>
+                        <p class="discret" th:if="${etape.dateValidation == null and etape.dateLimite != null}" th:text="|À finir le ${#temporals.format(etape.dateLimite, 'd MMMM')}|">Date</p>
+                    </div>
+                    <div class="etape-etat">
+                        <span class="pourcent" th:text="|${etape.avancement} %|">0 %</span>
+                        <span th:replace="~{fragments :: statutEtape(${etape.statut})}"></span>
+                    </div>
+                </li>
+            </ol>
+        </section>
+        <section class="bloc" aria-labelledby="titre-retours">
+            <h2 id="titre-retours">Retours de l'encadrant</h2>
+            <p class="vide" th:if="${#lists.isEmpty(observations)}">Aucun retour pour le moment.</p>
+            <ul th:replace="~{fragments :: observations(${observations})}"></ul>
+        </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

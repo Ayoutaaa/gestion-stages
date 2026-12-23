@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion - Gestion des stages</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/stages.css}">
+</head>
+<body class="affiche">
+<main class="accueil">
+    <svg th:replace="~{escalier :: dessin}"></svg>
+    <h1>Votre stage,<br>étape par étape</h1>
+
+    <form class="billet" th:action="@{/connexion}" method="post">
+        <h2>Gestion des stages</h2>
+        <p class="message erreur" role="alert" th:if="${param.erreur}">Email ou mot de passe incorrect. Vérifiez-les et réessayez.</p>
+        <p class="message succes" role="status" th:if="${param.deconnecte}">Vous êtes déconnecté.</p>
+        <div class="champ">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+        </div>
+        <div class="champ">
+            <label for="motDePasse">Mot de passe</label>
+            <input id="motDePasse" name="motDePasse" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="bouton large">Se connecter</button>
+        <p class="aide">Vos accès sont créés par l'administration pédagogique.</p>
+    </form>
+</main>
+</body>
+</html>

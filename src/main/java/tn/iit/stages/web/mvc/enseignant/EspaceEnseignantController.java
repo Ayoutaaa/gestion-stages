@@ -1,0 +1,239 @@
+package tn.iit.stages.web.mvc.enseignant;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import jakarta.validation.Valid;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import tn.iit.stages.entity.Enseignant;
+import tn.iit.stages.entity.Etape;
+import tn.iit.stages.entity.Observation;
+import tn.iit.stages.entity.Reunion;
+import tn.iit.stages.entity.Stage;
+import tn.iit.stages.exception.RegleMetierException;
+import tn.iit.stages.exception.RessourceIntrouvableException;
+import tn.iit.stages.security.Utilisateur;
+import tn.iit.stages.service.EtudiantService;
+import tn.iit.stages.service.StageService;
+import tn.iit.stages.service.SuiviService;
+import tn.iit.stages.web.mvc.form.EtapeForm;
+import tn.iit.stages.web.mvc.form.ObservationForm;
+import tn.iit.stages.web.mvc.form.ReunionForm;
+import tn.iit.stages.web.mvc.vue.StageSuivi;
+
+@Controller
+@RequestMapping("/enseignant")
+public class EspaceEnseignantController {
+
+    /** Une réunion avec le stage concerné, pour l'agenda. */
+    public record RendezVous(Reunion reunion, Stage stage) {
+    }
+
+    private final EtudiantService etudiantService;
+    private final StageService stageService;
+    private final SuiviService suiviService;
+
+    public EspaceEnseignantController(EtudiantService etudiantService, StageService stageService,
+            SuiviService suiviService) {
+        this.etudiantService = etudiantService;
+        this.stageService = stageService;
+        this.suiviService = suiviService;
+    }
+
+    // ----- Consulter -----
+
+    @GetMapping
+    public String mesEtudiants(@AuthenticationPrincipal Utilisateur moi, Model model) {
+        LocalDate aujourdHui = LocalDate.now();
+        List<StageSuivi> suivis = stageService.listerParEncadrant(moi.getPersonneId()).stream()
+                .map(stage -> StageSuivi.de(stage, suiviService.listerEtapes(stage.getId()), aujourdHui))
+                .toList();
+        Set<Long> enStage = suivis.stream().map(suivi -> suivi.etudiant().getId()).collect(Collectors.toSet());
+        model.addAttribute("suivis", suivis);
+        model.addAttribute("sansStage", etudiantService.listerParEncadrant(moi.getPersonneId()).stream()
+                .filter(etudiant -> !enStage.contains(etudiant.getId())).toList());
+        model.addAttribute("aValider", suivis.stream().mapToLong(StageSuivi::aValider).sum());
+        model.addAttribute("prochaines", agenda(moi).stream()
+                .filter(rendezVous -> rendezVous.reunion().getDateHeure().isAfter(LocalDateTime.now()))
+                .limit(4).toList());
+        return "enseignant/etudiants";
+    }
+
+    @GetMapping("/reunions")
+    public String reunions(@AuthenticationPrincipal Utilisateur moi, Model model) {
+        LocalDateTime maintenant = LocalDateTime.now();
+        List<RendezVous> agenda = agenda(moi);
+        model.addAttribute("aVenir", agenda.stream()
+                .filter(rendezVous -> rendezVous.reunion().getDateHeure().isAfter(maintenant)).toList());
+        model.addAttribute("passees", agenda.reversed().stream()
+                .filter(rendezVous -> !rendezVous.reunion().getDateHeure().isAfter(maintenant)).toList());
+        return "enseignant/reunions";
+    }
+
+    @GetMapping("/stages/{id}")
+    public String stage(@PathVariable Long id, @AuthenticationPrincipal Utilisateur moi, Model model) {
+        return fiche(monStage(id, moi), model, null);
+    }
+
+    // ----- Étapes -----
+
+    @PostMapping("/stages/{id}/etapes")
+    public String ajouterEtape(@PathVariable Long id, @AuthenticationPrincipal Utilisateur moi,
+            @Valid @ModelAttribute("etapeForm") EtapeForm form, BindingResult erreurs, Model model,
+            RedirectAttributes redirection) {
+        Stage stage = monStage(id, moi);
+        if (erreurs.hasErrors()) {
+            return fiche(stage, model, "etape");
+        }
+        int ordre = suiviService.listerEtapes(id).stream().mapToInt(Etape::getOrdre).max().orElse(0) + 1;
+        Etape etape = new Etape(form.getTitre(), ordre, form.getDateLimite());
+        etape.setDescription(form.getDescription());
+        suiviService.ajouterEtape(id, etape);
+        redirection.addFlashAttribute("succes", "Étape ajoutée");
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    @PostMapping("/stages/{id}/etapes/{etapeId}/valider")
+    public String validerEtape(@PathVariable Long id, @PathVariable Long etapeId,
+            @AuthenticationPrincipal Utilisateur moi, RedirectAttributes redirection) {
+        monStage(id, moi);
+        if (suiviService.listerEtapes(id).stream().noneMatch(etape -> etape.getId().equals(etapeId))) {
+            throw new RessourceIntrouvableException("Étape introuvable : " + etapeId);
+        }
+        try {
+            suiviService.validerEtape(etapeId);
+            redirection.addFlashAttribute("succes", "Étape validée");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    // ----- Observations -----
+
+    @PostMapping("/stages/{id}/observations")
+    public String ajouterObservation(@PathVariable Long id, @AuthenticationPrincipal Utilisateur moi,
+            @Valid @ModelAttribute("observationForm") ObservationForm form, BindingResult erreurs, Model model,
+            RedirectAttributes redirection) {
+        Stage stage = monStage(id, moi);
+        if (erreurs.hasErrors()) {
+            return fiche(stage, model, "observation");
+        }
+        suiviService.ajouterObservation(id, new Observation(form.getType(), form.getContenu()));
+        redirection.addFlashAttribute("succes", "Retour envoyé à " + stage.getEtudiant().getPrenom());
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    // ----- Réunions -----
+
+    @PostMapping("/stages/{id}/reunions")
+    public String ajouterReunion(@PathVariable Long id, @AuthenticationPrincipal Utilisateur moi,
+            @Valid @ModelAttribute("reunionForm") ReunionForm form, BindingResult erreurs, Model model,
+            RedirectAttributes redirection) {
+        Stage stage = monStage(id, moi);
+        if (erreurs.hasErrors()) {
+            return fiche(stage, model, "reunion");
+        }
+        suiviService.ajouterReunion(id, form.versReunion());
+        redirection.addFlashAttribute("succes", "Réunion planifiée");
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    @GetMapping("/stages/{id}/reunions/{reunionId}")
+    public String modifierReunion(@PathVariable Long id, @PathVariable Long reunionId,
+            @AuthenticationPrincipal Utilisateur moi, Model model) {
+        model.addAttribute("stage", monStage(id, moi));
+        model.addAttribute("form", ReunionForm.depuis(maReunion(id, reunionId)));
+        model.addAttribute("reunionId", reunionId);
+        return "enseignant/reunion-form";
+    }
+
+    @PostMapping("/stages/{id}/reunions/{reunionId}")
+    public String enregistrerReunion(@PathVariable Long id, @PathVariable Long reunionId,
+            @AuthenticationPrincipal Utilisateur moi, @Valid @ModelAttribute("form") ReunionForm form,
+            BindingResult erreurs, Model model, RedirectAttributes redirection) {
+        Stage stage = monStage(id, moi);
+        maReunion(id, reunionId);
+        if (erreurs.hasErrors()) {
+            model.addAttribute("stage", stage);
+            model.addAttribute("reunionId", reunionId);
+            return "enseignant/reunion-form";
+        }
+        suiviService.modifierReunion(reunionId, form.versReunion());
+        redirection.addFlashAttribute("succes", "Réunion enregistrée");
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    @PostMapping("/stages/{id}/reunions/{reunionId}/supprimer")
+    public String supprimerReunion(@PathVariable Long id, @PathVariable Long reunionId,
+            @AuthenticationPrincipal Utilisateur moi, RedirectAttributes redirection) {
+        monStage(id, moi);
+        maReunion(id, reunionId);
+        suiviService.supprimerReunion(reunionId);
+        redirection.addFlashAttribute("succes", "Réunion supprimée");
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    // ----- Outils -----
+
+    // Un enseignant ne voit que les stages de ses étudiants : les autres sont « introuvables »
+    private Stage monStage(Long id, Utilisateur moi) {
+        Stage stage = stageService.trouver(id);
+        Enseignant encadrant = stage.getEtudiant().getEncadrant();
+        if (encadrant == null || !Objects.equals(encadrant.getId(), moi.getPersonneId())) {
+            throw new RessourceIntrouvableException("Stage introuvable : " + id);
+        }
+        return stage;
+    }
+
+    private Reunion maReunion(Long stageId, Long reunionId) {
+        return suiviService.listerReunions(stageId).stream()
+                .filter(reunion -> reunion.getId().equals(reunionId)).findFirst()
+                .orElseThrow(() -> new RessourceIntrouvableException("Réunion introuvable : " + reunionId));
+    }
+
+    private List<RendezVous> agenda(Utilisateur moi) {
+        return stageService.listerParEncadrant(moi.getPersonneId()).stream()
+                .flatMap(stage -> suiviService.listerReunions(stage.getId()).stream()
+                        .map(reunion -> new RendezVous(reunion, stage)))
+                .sorted(Comparator.comparing(rendezVous -> rendezVous.reunion().getDateHeure()))
+                .toList();
+    }
+
+    // « ouvert » garde déplié le formulaire qui contient une erreur
+    private String fiche(Stage stage, Model model, String ouvert) {
+        Long id = stage.getId();
+        model.addAttribute("stage", stage);
+        model.addAttribute("suivi", StageSuivi.de(stage, suiviService.listerEtapes(id), LocalDate.now()));
+        model.addAttribute("reunions", suiviService.listerReunions(id));
+        model.addAttribute("observations", suiviService.listerObservations(id));
+        model.addAttribute("livrables", suiviService.listerLivrables(id));
+        model.addAttribute("ouvert", ouvert);
+        if (!model.containsAttribute("etapeForm")) {
+            model.addAttribute("etapeForm", new EtapeForm());
+        }
+        if (!model.containsAttribute("reunionForm")) {
+            model.addAttribute("reunionForm", new ReunionForm());
+        }
+        if (!model.containsAttribute("observationForm")) {
+            model.addAttribute("observationForm", new ObservationForm());
+        }
+        return "enseignant/stage";
+    }
+}

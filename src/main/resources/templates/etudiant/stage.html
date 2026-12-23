@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Mon stage', 'accueil', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1 th:text="${stage.sujet}">Sujet</h1>
+    <p class="sous-titre" th:text="|Chez ${stage.entreprise.nom}|">Entreprise</p>
+    <a class="bouton" th:href="@{/etudiant/avancement}">Déclarer mon avancement</a>
+</header>
+
+<main id="page">
+    <figure th:replace="~{fragments :: progression(${suivi})}"></figure>
+
+    <div class="chiffres">
+        <div class="chiffre">
+            <span>Prochaine étape</span>
+            <strong th:text="${prochaineEtape != null} ? ${prochaineEtape.titre} : (${#lists.isEmpty(suivi.etapes)} ? 'À définir' : 'Tout est fini')">Étape</strong>
+            <small th:if="${prochaineEtape != null and prochaineEtape.dateLimite != null}" th:text="|À finir le ${#temporals.format(prochaineEtape.dateLimite, 'd MMMM')}|">Date</small>
+            <svg th:replace="~{fragments :: icone('suivi')}"></svg>
+        </div>
+        <div class="chiffre">
+            <span>Avant la fin du stage</span>
+            <strong th:text="${suivi.joursRestants > 1} ? |${suivi.joursRestants} jours| : |${suivi.joursRestants} jour|">0 jour</strong>
+            <small th:text="|Fin le ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Date</small>
+            <svg th:replace="~{fragments :: icone('reunion')}"></svg>
+        </div>
+        <div class="chiffre">
+            <span>Encadrant</span>
+            <strong th:text="${stage.etudiant.encadrant != null} ? ${stage.etudiant.encadrant.nomComplet} : 'Pas encore'">Nom</strong>
+            <small th:if="${stage.etudiant.encadrant}"><a th:href="|mailto:${stage.etudiant.encadrant.email}|" th:text="${stage.etudiant.encadrant.email}">Email</a></small>
+            <svg th:replace="~{fragments :: icone('enseignant')}"></svg>
+        </div>
+        <div class="chiffre choisi">
+            <span>Prochaine réunion</span>
+            <strong th:text="${prochaineReunion != null} ? ${#temporals.format(prochaineReunion.dateHeure, 'd MMMM')} : 'Aucune'">Date</strong>
+            <small th:if="${prochaineReunion}" th:text="|${#temporals.format(prochaineReunion.dateHeure, 'HH:mm')}${prochaineReunion.lieu != null ? ', ' + prochaineReunion.lieu : ''}|">Heure</small>
+            <svg th:replace="~{fragments :: icone('horloge')}"></svg>
+        </div>
+    </div>
+
+    <div class="colonnes">
+        <section class="bloc" aria-labelledby="titre-dernier">
+            <h2 id="titre-dernier">Dernier retour de l'encadrant</h2>
+            <th:block th:if="${dernierRetour}">
+                <p class="texte" th:text="${dernierRetour.contenu}">Retour</p>
+                <a th:href="@{/etudiant/retours}">Lire tous les retours</a>
+            </th:block>
+            <p class="vide" th:unless="${dernierRetour}">Votre encadrant n'a pas encore laissé de retour.</p>
+        </section>
+        <section class="bloc" aria-labelledby="titre-infos">
+            <h2 id="titre-infos">Le stage</h2>
+            <p class="texte" th:if="${stage.description}" th:text="${stage.description}">Description</p>
+            <dl class="fiche">
+                <div><dt>Entreprise</dt><dd><span th:text="${stage.entreprise.nom}">Nom</span><span class="discret" th:if="${stage.entreprise.adresse}" th:text="${stage.entreprise.adresse}">Adresse</span></dd></div>
+                <div><dt>Dates</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Dates</dd></div>
+                <div><dt>Encadrant</dt><dd><th:block th:if="${stage.etudiant.encadrant}"><span th:text="${stage.etudiant.encadrant.nomComplet}">Nom</span><a class="discret" th:href="|mailto:${stage.etudiant.encadrant.email}|" th:text="${stage.etudiant.encadrant.email}">Email</a></th:block><span th:unless="${stage.etudiant.encadrant}">Pas encore affecté</span></dd></div>
+                <div><dt>Statut</dt><dd><span th:replace="~{fragments :: statutStage(${stage.statut})}"></span></dd></div>
+            </dl>
+        </section>
+    </div>
+</main>
+</body>
+</html>

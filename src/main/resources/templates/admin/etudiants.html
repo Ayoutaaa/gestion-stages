@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Étudiants', 'etudiants', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Étudiants</h1>
+    <p class="sous-titre">Affectez un encadrant à chaque étudiant.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('etudiant')}"></svg>
+        <p th:with="n=${#lists.size(etudiants)}" th:text="${n == 0} ? 'Aucun étudiant' : (${n == 1} ? '1 étudiant' : |${n} étudiants|)">étudiants</p>
+        <a class="bouton" th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a>
+    </div>
+</header>
+
+<main id="page">
+    <form class="recherche" th:action="@{/admin/etudiants}" method="get" role="search">
+        <input type="search" name="recherche" th:value="${recherche}" placeholder="Nom ou matricule" aria-label="Nom ou matricule">
+        <button class="bouton">Rechercher</button>
+    </form>
+    <p class="vide" th:if="${#lists.isEmpty(etudiants)}" th:text="${#strings.isEmpty(recherche)} ? 'Aucun étudiant. Ajoutez le premier.' : 'Aucun résultat. Essayez un autre mot.'">Vide</p>
+    <section class="cadre" th:unless="${#lists.isEmpty(etudiants)}">
+        <table class="liste">
+            <caption class="invisible">Étudiants</caption>
+            <thead><tr><th>Étudiant</th><th>Matricule</th><th>Filière</th><th>Encadrant</th><th><span class="invisible">Actions</span></th></tr></thead>
+            <tbody>
+            <tr th:each="etudiant : ${etudiants}">
+                <td data-titre="Étudiant">
+                    <strong class="fort" th:text="${etudiant.nomComplet}">Nom</strong>
+                    <span class="discret" th:text="${etudiant.email}">Email</span>
+                    <span class="statut alerte" th:unless="${avecCompte.contains(etudiant.id)}">Sans mot de passe</span>
+                </td>
+                <td data-titre="Matricule" th:text="${etudiant.matricule}">Matricule</td>
+                <td data-titre="Filière" th:text="${etudiant.filiere}">Filière</td>
+                <td data-titre="Encadrant">
+                    <form class="ligne" th:action="@{/admin/etudiants/{id}/encadrant(id=${etudiant.id})}" method="post" data-si-change>
+                        <select name="enseignantId" required th:aria-label="|Encadrant de ${etudiant.nomComplet}|">
+                            <option value="" th:if="${etudiant.encadrant == null}">Choisir</option>
+                            <option th:each="enseignant : ${enseignants}" th:value="${enseignant.id}" th:text="${enseignant.nomComplet}"
+                                    th:selected="${etudiant.encadrant?.id == enseignant.id}">Nom</option>
+                        </select>
+                        <button class="bouton petit">Affecter</button>
+                    </form>
+                </td>
+                <td class="gestes">
+                    <a th:href="@{/admin/etudiants/{id}/modifier(id=${etudiant.id})}">Modifier<span class="invisible" th:text="${' ' + etudiant.nomComplet}"></span></a>
+                    <form th:action="@{/admin/etudiants/{id}/supprimer(id=${etudiant.id})}" method="post" data-action="Supprimer"
+                          th:data-confirmer="|Supprimer ${etudiant.nomComplet} ?|">
+                        <button class="lien danger">Supprimer<span class="invisible" th:text="${' ' + etudiant.nomComplet}"></span></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

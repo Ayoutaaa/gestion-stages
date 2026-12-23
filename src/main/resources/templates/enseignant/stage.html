@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page(${stage.etudiant.nomComplet}, 'accueil', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1 th:text="${stage.etudiant.nomComplet}">Nom</h1>
+    <p class="sous-titre" th:text="${stage.sujet}">Sujet</p>
+</header>
+
+<main id="page">
+    <figure th:replace="~{fragments :: progression(${suivi})}"></figure>
+
+    <div class="colonnes">
+        <div>
+        <section class="bloc" aria-labelledby="titre-etapes">
+            <h2 id="titre-etapes">Étapes</h2>
+            <p class="vide" th:if="${#lists.isEmpty(suivi.etapes)}">Aucune étape. Ajoutez la première pour organiser le stage.</p>
+            <ol class="etapes" th:unless="${#lists.isEmpty(suivi.etapes)}">
+                <li th:each="etape : ${suivi.etapes}">
+                    <div>
+                        <strong th:text="${etape.titre}">Titre</strong>
+                        <p th:if="${etape.description}" th:text="${etape.description}">Description</p>
+                        <p class="discret" th:if="${etape.dateValidation}" th:text="|Validée le ${#temporals.format(etape.dateValidation, 'd MMMM')}|">Date</p>
+                        <p class="discret" th:if="${etape.dateValidation == null and etape.dateLimite != null}" th:text="|À finir le ${#temporals.format(etape.dateLimite, 'd MMMM')}|">Date</p>
+                    </div>
+                    <div class="etape-etat">
+                        <span class="pourcent" th:text="|${etape.avancement} %|">0 %</span>
+                        <span th:replace="~{fragments :: statutEtape(${etape.statut})}"></span>
+                        <form th:if="${etape.statut.name() == 'TERMINEE'}" method="post"
+                              th:action="@{/enseignant/stages/{id}/etapes/{e}/valider(id=${stage.id}, e=${etape.id})}">
+                            <button class="bouton petit">Valider l'étape</button>
+                        </form>
+                    </div>
+                </li>
+            </ol>
+            <details class="tiroir" th:open="${ouvert == 'etape'}">
+                <summary>Ajouter une étape</summary>
+                <form th:object="${etapeForm}" th:action="@{/enseignant/stages/{id}/etapes(id=${stage.id})}" method="post" novalidate>
+            <div th:replace="~{fragments :: champ('titre', 'Titre', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('dateLimite', 'À finir le', 'date', null)}"></div>
+            <div th:replace="~{fragments :: champ('description', 'Description', 'textarea', null)}"></div>
+                    <button class="bouton">Ajouter l'étape</button>
+                </form>
+            </details>
+        </section>
+        <section class="bloc" aria-labelledby="titre-reunions">
+            <h2 id="titre-reunions">Réunions</h2>
+            <p class="vide" th:if="${#lists.isEmpty(reunions)}">Aucune réunion.</p>
+            <ul class="agenda">
+                <li th:each="reunion : ${reunions}">
+                    <div th:replace="~{fragments :: dateReunion(${reunion.dateHeure})}"></div>
+                    <div>
+                        <strong class="fort" th:text="${reunion.ordreDuJour} ?: 'Réunion de suivi'">Ordre du jour</strong>
+                        <p class="discret"><span th:text="${#temporals.format(reunion.dateHeure, 'HH:mm')}">10:00</span><span th:if="${reunion.lieu}" th:text="|, ${reunion.lieu}|">Lieu</span></p>
+                        <p class="texte" th:if="${reunion.compteRendu}" th:text="${reunion.compteRendu}">Compte rendu</p>
+                        <div class="gestes">
+                            <a th:href="@{/enseignant/stages/{id}/reunions/{r}(id=${stage.id}, r=${reunion.id})}">Modifier ou écrire le compte rendu</a>
+                            <form th:action="@{/enseignant/stages/{id}/reunions/{r}/supprimer(id=${stage.id}, r=${reunion.id})}" method="post"
+                                  data-action="Supprimer" data-confirmer="Supprimer cette réunion et son compte rendu ?">
+                                <button class="lien danger">Supprimer</button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+            <details class="tiroir" th:open="${ouvert == 'reunion'}">
+                <summary>Planifier une réunion</summary>
+                <form th:object="${reunionForm}" th:action="@{/enseignant/stages/{id}/reunions(id=${stage.id})}" method="post" novalidate>
+            <div th:replace="~{fragments :: champ('dateHeure', 'Date et heure', 'datetime-local', null)}"></div>
+            <div th:replace="~{fragments :: champ('lieu', 'Salle ou lien', 'text', null)}"></div>
+            <div th:replace="~{fragments :: champ('ordreDuJour', 'Ordre du jour', 'text', null)}"></div>
+                    <button class="bouton">Planifier la réunion</button>
+                </form>
+            </details>
+        </section>
+        </div>
+        <div>
+        <section class="bloc" aria-labelledby="titre-retours">
+            <h2 id="titre-retours">Vos retours</h2>
+            <form class="ecrire" th:object="${observationForm}" th:action="@{/enseignant/stages/{id}/observations(id=${stage.id})}" method="post" novalidate>
+                <fieldset class="bascule">
+                    <legend class="invisible">Type de retour</legend>
+                    <label><input type="radio" name="type" value="OBSERVATION" th:checked="${observationForm.type?.name() != 'RECOMMANDATION'}"><span>Observation</span></label>
+                    <label><input type="radio" name="type" value="RECOMMANDATION" th:checked="${observationForm.type?.name() == 'RECOMMANDATION'}"><span>Recommandation</span></label>
+                </fieldset>
+                <div th:replace="~{fragments :: champ('contenu', 'Votre message', 'textarea', null)}"></div>
+                <button class="bouton">Envoyer le retour</button>
+            </form>
+            <ul th:replace="~{fragments :: observations(${observations})}"></ul>
+        </section>
+        <section class="bloc" aria-labelledby="titre-livrables">
+            <h2 id="titre-livrables">Livrables</h2>
+            <p class="vide" th:if="${#lists.isEmpty(livrables)}" th:text="|${stage.etudiant.prenom} n'a encore rien déposé.|">Vide</p>
+            <ul th:replace="~{fragments :: livrables(${livrables})}"></ul>
+        </section>
+        <section class="bloc" aria-labelledby="titre-infos">
+            <h2 id="titre-infos">Le stage</h2>
+            <p class="texte" th:if="${stage.description}" th:text="${stage.description}">Description</p>
+            <dl class="fiche">
+                <div><dt>Entreprise</dt><dd><span th:text="${stage.entreprise.nom}">Nom</span><span class="discret" th:if="${stage.entreprise.adresse}" th:text="${stage.entreprise.adresse}">Adresse</span></dd></div>
+                <div><dt>Dates</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Dates</dd></div>
+                <div><dt>Étudiant</dt><dd><span th:text="|${stage.etudiant.nomComplet}, ${stage.etudiant.matricule}|">Nom</span><a class="discret" th:href="|mailto:${stage.etudiant.email}|" th:text="${stage.etudiant.email}">Email</a></dd></div>
+                <div><dt>Statut</dt><dd><span th:replace="~{fragments :: statutStage(${stage.statut})}"></span></dd></div>
+            </dl>
+        </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

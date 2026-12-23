@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Réunions', 'reunions', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Réunions de suivi</h1>
+    <p class="sous-titre">Vos rendez-vous avec vos étudiants.</p>
+    <div class="bandeau">
+        <svg th:replace="~{fragments :: icone('reunion')}"></svg>
+        <p th:with="n=${#lists.size(aVenir)}" th:text="${n == 0} ? 'Aucune réunion à venir' : (${n == 1} ? '1 réunion à venir' : |${n} réunions à venir|)">réunions à venir</p>
+    </div>
+</header>
+
+<main id="page">
+    <div class="colonnes">
+        <section class="bloc" aria-labelledby="titre-avenir">
+            <h2 id="titre-avenir">À venir</h2>
+            <p class="vide" th:if="${#lists.isEmpty(aVenir)}">Rien de prévu. Ouvrez la fiche d'un étudiant pour planifier une réunion.</p>
+            <ul class="agenda">
+                <li th:each="rdv : ${aVenir}">
+                    <div th:replace="~{fragments :: dateReunion(${rdv.reunion.dateHeure})}"></div>
+                    <div>
+                        <a class="fort" th:href="@{/enseignant/stages/{id}/reunions/{r}(id=${rdv.stage.id}, r=${rdv.reunion.id})}" th:text="${rdv.stage.etudiant.nomComplet}">Nom</a>
+                        <p th:text="${rdv.reunion.ordreDuJour}">Ordre du jour</p>
+                        <p class="discret"><span th:text="${#temporals.format(rdv.reunion.dateHeure, 'HH:mm')}">10:00</span><span th:if="${rdv.reunion.lieu}" th:text="|, ${rdv.reunion.lieu}|">Lieu</span></p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+        <section class="bloc" aria-labelledby="titre-passees">
+            <h2 id="titre-passees">Passées</h2>
+            <p class="vide" th:if="${#lists.isEmpty(passees)}">Aucune réunion passée.</p>
+            <ul class="agenda">
+                <li th:each="rdv : ${passees}">
+                    <div th:replace="~{fragments :: dateReunion(${rdv.reunion.dateHeure})}"></div>
+                    <div>
+                        <a class="fort" th:href="@{/enseignant/stages/{id}/reunions/{r}(id=${rdv.stage.id}, r=${rdv.reunion.id})}" th:text="${rdv.stage.etudiant.nomComplet}">Nom</a>
+                        <p th:text="${rdv.reunion.ordreDuJour}">Ordre du jour</p>
+                        <p class="discret"><span th:text="${#temporals.format(rdv.reunion.dateHeure, 'HH:mm')}">10:00</span><span th:if="${rdv.reunion.lieu}" th:text="|, ${rdv.reunion.lieu}|">Lieu</span></p>
+                        <p class="texte" th:if="${rdv.reunion.compteRendu}" th:text="${rdv.reunion.compteRendu}">Compte rendu</p>
+                        <p class="vide" th:unless="${rdv.reunion.compteRendu}">Compte rendu à écrire</p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>
