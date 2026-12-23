@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import tn.iit.stages.entity.Stage;
 import tn.iit.stages.entity.StatutStage;
 
+import java.util.Collection;
 public interface StageRepository extends JpaRepository<Stage, Long> {
 
     // @EntityGraph charge l'étudiant et l'entreprise dans la même requête que les stages
@@ -25,6 +26,8 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
     @EntityGraph(attributePaths = {"etudiant.encadrant", "entreprise"})
     Optional<Stage> findByEtudiantId(Long etudiantId);
 
+    @EntityGraph(attributePaths = {"etudiant", "entreprise"})
+    List<Stage> findByEtudiantIdIn(Collection<Long> etudiantIds);
     @EntityGraph(attributePaths = {"etudiant", "entreprise"})
     List<Stage> findByStatut(StatutStage statut);
 

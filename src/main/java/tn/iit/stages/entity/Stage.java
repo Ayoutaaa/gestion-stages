@@ -22,7 +22,7 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
-
+import java.time.LocalDateTime;
 @Entity
 public class Stage {
 
@@ -49,8 +49,12 @@ public class Stage {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private StatutStage statut = StatutStage.PLANIFIE;
+    // Du texte simple : MySQL créerait sinon une liste fermée, impossible à compléter ensuite
+    @Column(nullable = false, columnDefinition = "varchar(30)")
+    private StatutStage statut = StatutStage.INITIAL;
+
+    // Remplie quand la soutenance est planifiée
+    private LocalDateTime dateSoutenance;
 
     // « unique » : un étudiant a un seul stage
     @NotNull
@@ -134,6 +138,14 @@ public class Stage {
 
     public void setStatut(StatutStage statut) {
         this.statut = statut;
+    }
+
+    public LocalDateTime getDateSoutenance() {
+        return dateSoutenance;
+    }
+
+    public void setDateSoutenance(LocalDateTime dateSoutenance) {
+        this.dateSoutenance = dateSoutenance;
     }
 
     public Etudiant getEtudiant() {

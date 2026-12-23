@@ -85,7 +85,7 @@ class PersistanceTests {
     void leStageEstEnregistreAvecToutSonSuivi() {
         Stage lu = stages.findByEtudiantId(etudiant.getId()).orElseThrow();
 
-        assertThat(lu.getStatut()).isEqualTo(StatutStage.PLANIFIE);
+        assertThat(lu.getStatut()).isEqualTo(StatutStage.INITIAL);
         assertThat(lu.getEntreprise().getNom()).isEqualTo("Exemple Tech");
         assertThat(lu.getEtudiant().getEncadrant().getNomComplet()).isEqualTo("Sami Trabelsi");
         assertThat(lu.getEtapes()).extracting(Etape::getTitre).containsExactly("Analyse", "Développement");
@@ -135,9 +135,9 @@ class PersistanceTests {
     void lesStatistiquesComptentLesStages() {
         assertThat(stages.findByEncadrant(encadrant.getId())).hasSize(1);
         assertThat(stages.findAll()).hasSize(1);
-        assertThat(stages.findByStatut(StatutStage.PLANIFIE)).hasSize(1);
-        assertThat(stages.countByStatut(StatutStage.PLANIFIE)).isEqualTo(1);
-        assertThat(stages.countByStatut(StatutStage.TERMINE)).isZero();
+        assertThat(stages.findByStatut(StatutStage.INITIAL)).hasSize(1);
+        assertThat(stages.countByStatut(StatutStage.INITIAL)).isEqualTo(1);
+        assertThat(stages.countByStatut(StatutStage.SOUTENU)).isZero();
         assertThat(etapes.countByStageIdAndStatut(stage.getId(), StatutEtape.A_FAIRE)).isEqualTo(2);
         assertThat(stages.compterParEntreprise()).singleElement().satisfies(ligne -> {
             assertThat(ligne.getEntreprise()).isEqualTo("Exemple Tech");

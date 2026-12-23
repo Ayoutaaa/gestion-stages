@@ -10,17 +10,20 @@ import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
 import tn.iit.stages.repository.EnseignantRepository;
 import tn.iit.stages.repository.EtudiantRepository;
-
+import tn.iit.stages.repository.DemandeRepository;
 @Service
 @Transactional
 public class EnseignantService {
 
     private final EnseignantRepository enseignants;
     private final EtudiantRepository etudiants;
+    private final DemandeRepository demandes;
 
-    public EnseignantService(EnseignantRepository enseignants, EtudiantRepository etudiants) {
+    public EnseignantService(EnseignantRepository enseignants, EtudiantRepository etudiants,
+                             DemandeRepository demandes) {
         this.enseignants = enseignants;
         this.etudiants = etudiants;
+        this.demandes = demandes;
     }
 
     @Transactional(readOnly = true)
@@ -55,6 +58,7 @@ public class EnseignantService {
         if (etudiants.existsByEncadrantId(id)) {
             throw new RegleMetierException("Cet enseignant encadre des étudiants : suppression impossible");
         }
+        demandes.deleteByEnseignantId(id);
         enseignants.delete(enseignant);
     }
 

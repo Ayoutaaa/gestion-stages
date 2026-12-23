@@ -10,7 +10,9 @@ import tn.iit.stages.entity.Etape;
 import tn.iit.stages.entity.Livrable;
 import tn.iit.stages.entity.Observation;
 import tn.iit.stages.entity.Reunion;
+import tn.iit.stages.entity.Stage;
 import tn.iit.stages.entity.StatutEtape;
+import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
 import tn.iit.stages.repository.EtapeRepository;
@@ -58,6 +60,12 @@ public class SuiviService {
         if (etape.getStatut() == StatutEtape.VALIDEE) {
             throw new RegleMetierException("Cette étape est déjà validée");
         }
+        Stage stage = etape.getStage();
+        if (!stage.getStatut().accepteAvancement()) {
+            throw new RegleMetierException("L'avancement se déclare seulement pendant le stage");
+        }
+        // La première déclaration fait passer le stage de « démarré » à « en cours »
+        stage.setStatut(StatutStage.EN_COURS);
         etape.setAvancement(pourcentage);
         if (pourcentage == 0) {
             etape.setStatut(StatutEtape.A_FAIRE);

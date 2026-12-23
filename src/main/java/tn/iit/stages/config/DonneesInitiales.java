@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import tn.iit.stages.entity.Stage;
 import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.entity.TypeObservation;
 import tn.iit.stages.service.CompteService;
+import tn.iit.stages.service.DemandeService;
 import tn.iit.stages.service.EnseignantService;
 import tn.iit.stages.service.EntrepriseService;
 import tn.iit.stages.service.EtudiantService;
@@ -31,6 +33,7 @@ import tn.iit.stages.service.SuiviService;
  */
 @Component
 @Profile("!test")
+@Order(2)
 public class DonneesInitiales implements CommandLineRunner {
 
     private static final String MOT_DE_PASSE = "stages2027";
@@ -41,21 +44,23 @@ public class DonneesInitiales implements CommandLineRunner {
     private final EntrepriseService entreprises;
     private final StageService stages;
     private final SuiviService suivi;
+    private final DemandeService demandes;
     private final String emailAdmin;
     private final String motDePasseAdmin;
     private final boolean demo;
 
     public DonneesInitiales(CompteService comptes, EtudiantService etudiants, EnseignantService enseignants,
-            EntrepriseService entreprises, StageService stages, SuiviService suivi,
-            @Value("${ADMIN_EMAIL:admin@exemple.tn}") String emailAdmin,
-            @Value("${ADMIN_PASSWORD:" + MOT_DE_PASSE + "}") String motDePasseAdmin,
-            @Value("${DONNEES_DEMO:true}") boolean demo) {
+                            EntrepriseService entreprises, StageService stages, SuiviService suivi, DemandeService demandes,
+                            @Value("${ADMIN_EMAIL:admin@exemple.tn}") String emailAdmin,
+                            @Value("${ADMIN_PASSWORD:" + MOT_DE_PASSE + "}") String motDePasseAdmin,
+                            @Value("${DONNEES_DEMO:true}") boolean demo) {
         this.comptes = comptes;
         this.etudiants = etudiants;
         this.enseignants = enseignants;
         this.entreprises = entreprises;
         this.stages = stages;
         this.suivi = suivi;
+        this.demandes = demandes;
         this.emailAdmin = emailAdmin;
         this.motDePasseAdmin = motDePasseAdmin;
         this.demo = demo;
@@ -100,10 +105,17 @@ public class DonneesInitiales implements CommandLineRunner {
         stage(etudiant("E003", "Jaziri", "Nour", "Science des données", ines), port,
                 "Prévision des délais de livraison", 30, 90, StatutStage.EN_COURS, 100, 60, 0);
         stage(etudiant("E004", "Kallel", "Youssef", "Science des données", ines), olea,
-                "Détection des maladies sur les feuilles d'olivier", 150, -10, StatutStage.TERMINE, 100, 100, 100);
+                "Détection des maladies sur les feuilles d'olivier", 150, -10, StatutStage.SOUTENU, 100, 100, 100);
         stage(etudiant("E005", "Hamdi", "Salma", "Génie logiciel", ines), medina,
-                "Parcours d'achat accessible", -20, 110, StatutStage.PLANIFIE, 0, 0, 0);
-        etudiant("E006", "Chaari", "Aziz", "Réseaux", null);
+                "Parcours d'achat accessible", -20, 110, StatutStage.AFFECTE, 0, 0, 0);
+
+        // Deux étudiants cherchent encore leur encadrant
+        Etudiant mariem = etudiant("E007", "Sassi", "Mariem", "Génie logiciel", null);
+        stage(mariem, port, "Suivi des conteneurs en temps réel", -30, 120, StatutStage.INITIAL);
+        demandes.envoyer(mariem.getId(), sami.getId(), "Bonjour, votre cours de génie logiciel correspond à mon sujet.");
+        Etudiant aziz = etudiant("E006", "Chaari", "Aziz", "Réseaux", null);
+        demandes.envoyer(aziz.getId(), sami.getId(), "Bonjour, je cherche un encadrant pour un stage en réseaux.");
+        demandes.envoyer(aziz.getId(), ines.getId(), null);
     }
 
     private Enseignant enseignant(String nom, String prenom, String specialite) {
@@ -125,22 +137,37 @@ public class DonneesInitiales implements CommandLineRunner {
 
     // Les dates sont relatives à aujourd'hui, pour que l'exemple reste toujours d'actualité
     private Stage stage(Etudiant etudiant, Entreprise entreprise, String sujet, int joursPasses, int joursRestants,
-            StatutStage statut, int... avancements) {
+                        StatutStage statut, int... avancements) {
         LocalDate debut = LocalDate.now().minusDays(joursPasses);
         LocalDate fin = LocalDate.now().plusDays(joursRestants);
         Stage stage = stages.creer(new Stage(sujet, debut, fin, null, null), etudiant.getId(), entreprise.getId());
-        stages.changerStatut(stage.getId(), statut);
+        avancerJusqua(stage, statut, StatutStage.DEMARRE);
+        avancerJusqua(stage, statut, StatutStage.EN_COURS);
 
         String[] titres = {"Analyse du besoin", "Conception", "Développement", "Tests", "Rapport final"};
         long duree = joursPasses + joursRestants;
         for (int i = 0; i < avancements.length; i++) {
             Etape etape = suivi.ajouterEtape(stage.getId(),
                     new Etape(titres[i], i + 1, debut.plusDays(duree * (i + 1) / avancements.length)));
-            suivi.declarerAvancement(etape.getId(), avancements[i]);
-            if (avancements[i] == 100 && (i == 0 || statut == StatutStage.TERMINE)) {
+            if (avancements[i] > 0) {
+                suivi.declarerAvancement(etape.getId(), avancements[i]);
+            }
+            if (avancements[i] == 100 && (i == 0 || statut == StatutStage.SOUTENU)) {
                 suivi.validerEtape(etape.getId());
             }
         }
+        avancerJusqua(stage, statut, StatutStage.PRET_SOUTENANCE);
+        if (statut == StatutStage.SOUTENU) {
+            stages.planifierSoutenance(stage.getId(), fin.atTime(10, 0));
+            stages.changerStatut(stage.getId(), StatutStage.SOUTENU);
+        }
         return stage;
+    }
+
+    // Un stage passe par chaque état : on ne va pas plus loin que l'état voulu
+    private void avancerJusqua(Stage stage, StatutStage voulu, StatutStage prochain) {
+        if (prochain.compareTo(voulu) <= 0) {
+            stages.changerStatut(stage.getId(), prochain);
+        }
     }
 }
