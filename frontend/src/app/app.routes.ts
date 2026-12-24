@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { gardeConnecte, gardeVisiteur, versMonEspace } from './coeur/gardes';
+import { gardeConnecte, gardeRole, gardeVisiteur, versMonEspace } from './coeur/gardes';
 import { Gabarit } from './partage/gabarit';
 import { Introuvable } from './partage/introuvable';
 
@@ -18,6 +18,11 @@ export const routes: Routes = [
     children: [
       // Chaque rôle arrive dans son espace
       { path: '', pathMatch: 'full', canActivate: [versMonEspace], children: [] },
+      {
+        path: 'admin',
+        canActivate: [gardeRole('ADMIN')],
+        loadChildren: () => import('./admin/admin.routes').then((m) => m.routesAdmin),
+      },
       { path: '**', title: 'Page introuvable - Gestion des stages', component: Introuvable },
     ],
   },

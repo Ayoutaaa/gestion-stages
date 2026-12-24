@@ -1,0 +1,160 @@
+<header class="titre">
+  <h1>Vue d'ensemble</h1>
+  <p class="sous-titre">Bonjour, voici les stages de vos étudiants.</p>
+  <div class="bandeau">
+    <svg icone="tendance"></svg>
+    @if (donnees(); as d) {
+      <p>
+        {{
+          d.enCours === 0
+            ? 'Aucun stage en cours'
+            : 'Avancement moyen des stages en cours : ' + d.avancementMoyen + ' %'
+        }}
+      </p>
+    }
+    <a class="bouton" routerLink="/admin/stages/nouveau">Ajouter un stage</a>
+  </div>
+</header>
+<app-messages />
+
+<main id="page">
+  @if (donnees(); as d) {
+    <div class="chiffres">
+      <a class="chiffre" routerLink="/admin/stages">
+        <span>Stages au total</span><strong>{{ d.total }}</strong>
+        <small
+          >Dans {{ d.entreprises }} {{ d.entreprises > 1 ? 'entreprises' : 'entreprise' }}</small
+        >
+        <svg icone="stage"></svg>
+      </a>
+      <a class="chiffre" routerLink="/admin/stages" [queryParams]="{ statut: 'EN_COURS' }">
+        <span>Stages en cours</span><strong>{{ d.enCours }}</strong>
+        @if (d.enCours > 0) {
+          <small>
+            <b class="bien">{{ d.enCours - d.enRetard }} dans les temps</b>
+            &ngsp;
+            @if (d.enRetard > 0) {
+              <b class="retard">{{ d.enRetard }} en retard</b>
+            }
+          </small>
+        }
+        <svg icone="suivi"></svg>
+      </a>
+      <a class="chiffre" routerLink="/admin/etudiants">
+        <span>Étudiants</span><strong>{{ d.etudiants }}</strong>
+        <small>
+          @if (d.sansEncadrant > 0) {
+            <b class="retard">{{ d.sansEncadrant }} sans encadrant</b>
+          } @else if (d.etudiants > 0) {
+            <b class="bien">Tous encadrés</b>
+          }
+        </small>
+        <svg icone="enseignant"></svg>
+      </a>
+      <div class="chiffre choisi">
+        <span>Prochaine réunion</span>
+        @if (d.prochaineReunion; as rdv) {
+          <strong>{{ rdv.reunion.dateHeure | date: 'd MMMM' }}</strong>
+          <small>{{ rdv.reunion.dateHeure | date: 'HH:mm' }}, {{ rdv.etudiant }}</small>
+        } @else {
+          <strong>Aucune</strong>
+        }
+        <svg icone="horloge"></svg>
+      </div>
+    </div>
+
+    <div class="colonnes graphiques">
+      <section aria-labelledby="titre-mois">
+        <h2 id="titre-mois">Étapes à finir par mois</h2>
+        <div class="carte">
+          <!-- Les nombres sont aussi lisibles dans la liste masquée, pour les lecteurs d'écran -->
+          <svg class="graphe" viewBox="0 0 640 200" aria-hidden="true">
+            @for (repere of courbe().reperes; track repere.valeur) {
+              <path class="repere" [attr.d]="'M44 ' + repere.y + 'H620'" />
+              <text x="32" [attr.y]="repere.y + 4" text-anchor="end">{{ repere.valeur }}</text>
+            }
+            <polygon class="aire" [attr.points]="courbe().aire" />
+            <polyline class="trait" [attr.points]="courbe().trace" />
+            @for (point of courbe().points; track $index) {
+              <text [attr.x]="point.x" y="184" text-anchor="middle" [class.actuel]="point.actuel">
+                {{ point.mois }}
+              </text>
+              @if (point.actuel) {
+                <circle [attr.cx]="point.x" [attr.cy]="point.y" r="4.5" />
+                <rect
+                  class="bulle"
+                  [attr.x]="point.x - 72"
+                  [attr.y]="point.y - 37"
+                  width="124"
+                  height="25"
+                  rx="6"
+                />
+                <text
+                  class="actuel"
+                  [attr.x]="point.x - 10"
+                  [attr.y]="point.y - 20"
+                  text-anchor="middle"
+                >
+                  {{ point.nombre }} {{ point.nombre > 1 ? 'étapes' : 'étape' }} ce mois-ci
+                </text>
+              }
+            }
+          </svg>
+          <ul class="invisible">
+            @for (point of courbe().points; track $index) {
+              <li>{{ point.mois }} : {{ point.nombre }}</li>
+            }
+          </ul>
+        </div>
+      </section>
+      <section aria-labelledby="titre-statuts">
+        <h2 id="titre-statuts">Statut des stages</h2>
+        <div class="carte statuts">
+          @if (d.total === 0) {
+            <p class="vide">Aucun stage pour le moment.</p>
+          } @else {
+            <svg class="donut" viewBox="0 0 120 120" aria-hidden="true">
+              @for (arc of anneau(); track arc.statut) {
+                @if (arc.nombre > 0) {
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="41"
+                    [attr.class]="'s-' + arc.statut.toLowerCase()"
+                    [attr.pathLength]="d.total"
+                    [attr.stroke-dasharray]="arc.nombre + ' ' + d.total"
+                    [attr.stroke-dashoffset]="-arc.avant"
+                  />
+                }
+              }
+            </svg>
+          }
+          <ul class="legende">
+            @for (arc of anneau(); track arc.statut) {
+              <li>
+                <a routerLink="/admin/stages" [queryParams]="{ statut: arc.statut }">
+                  <span
+                    class="puce"
+                    [class]="'s-' + arc.statut.toLowerCase()"
+                    aria-hidden="true"
+                  ></span>
+                  <span>{{ libelles[arc.statut] }}</span>
+                  <strong>{{ arc.nombre }}</strong>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="titre-suivi">
+      <h2 id="titre-suivi">Suivi des stages</h2>
+      @if (d.stages.length === 0) {
+        <p class="vide">Aucun stage. Ajoutez le premier pour le suivre ici.</p>
+      } @else {
+        <div tableauStages [stages]="d.stages" adresse="/admin/stages" avecEncadrant></div>
+      }
+    </section>
+  }
+</main>
