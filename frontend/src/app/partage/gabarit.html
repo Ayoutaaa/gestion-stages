@@ -1,0 +1,44 @@
+<a class="evitement" href="#page" (click)="allerAuContenu($event)">Aller au contenu</a>
+
+<div class="cote">
+  <a class="marque" routerLink="/">
+    <svg viewBox="0 0 30 26" aria-hidden="true">
+      <path d="M4 23v-7M15 23V4" />
+      <path d="M26 23V11" />
+    </svg>
+    <span>Gestion des stages</span>
+  </a>
+  <nav aria-label="Navigation principale">
+    <ul class="menu">
+      @for (lien of menu(); track lien.adresse) {
+        <li>
+          <a [routerLink]="lien.adresse" [attr.aria-current]="actuel(lien) ? 'page' : null"
+            ><svg [icone]="lien.icone"></svg>{{ lien.texte }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+  @if (moi(); as utilisateur) {
+    <div class="compte">
+      <span class="initiale" aria-hidden="true">{{ utilisateur.nomComplet.charAt(0) }}</span>
+      <p>
+        <span>{{ utilisateur.nomComplet }}</span>
+        <button type="button" class="lien" (click)="deconnecter()">Se déconnecter</button>
+      </p>
+    </div>
+  }
+</div>
+
+<div class="feuille">
+  <router-outlet />
+</div>
+
+<!-- Fenêtre de confirmation partagée par tous les boutons de suppression -->
+<dialog #fenetre class="confirmation" aria-labelledby="confirmation-texte" (close)="fermer()">
+  <p id="confirmation-texte">{{ confirmation.question()?.texte }}</p>
+  <form method="dialog" class="actions">
+    <button class="bouton danger" value="oui">{{ confirmation.question()?.action }}</button>
+    <button class="bouton secondaire" value="non" autofocus>Annuler</button>
+  </form>
+</dialog>

@@ -1,0 +1,26 @@
+<main class="accueil">
+  <svg escalier></svg>
+  <h1>Votre stage,<br />étape par étape</h1>
+
+  <form class="billet" [formGroup]="formulaire" (ngSubmit)="connecter()">
+    <h2>Gestion des stages</h2>
+    @if (messages.courant(); as message) {
+      <p class="message" [class]="message.type" role="alert">{{ message.texte }}</p>
+    }
+    <div class="champ">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" formControlName="email" />
+    </div>
+    <div class="champ">
+      <label for="motDePasse">Mot de passe</label>
+      <input
+        id="motDePasse"
+        type="password"
+        autocomplete="current-password"
+        formControlName="motDePasse"
+      />
+    </div>
+    <button class="bouton large" [disabled]="envoi()">Se connecter</button>
+    <p class="aide">Vos accès sont créés par l'administration pédagogique.</p>
+  </form>
+</main>

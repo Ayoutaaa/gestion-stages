@@ -1,3 +1,5 @@
 * text=auto
 mvnw text eol=lf
 *.cmd text eol=crlf
+# Interface Angular construite : ne pas modifier les fins de ligne ni l'afficher dans les revues
+src/main/resources/static/app/** -text linguist-generated

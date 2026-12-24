@@ -1,0 +1,68 @@
+<h2 id="titre-cycle">État du stage</h2>
+<div parcours [statut]="statut()"></div>
+@if (stage().dateSoutenance; as soutenance) {
+  <p class="fort">
+    Soutenance le {{ soutenance | date: 'd MMMM yyyy' }} à {{ soutenance | date: 'HH:mm' }}
+  </p>
+}
+@if (statut() === 'INITIAL') {
+  <p class="vide">
+    Le stage attend un encadrant. L'étudiant peut envoyer des demandes aux enseignants
+    @if (admin()) {
+      , ou vous pouvez <a routerLink="/admin/etudiants">affecter un encadrant</a> vous-même
+    }
+    .
+  </p>
+}
+
+@if (statut() === 'PRET_SOUTENANCE' || statut() === 'SOUTENANCE_PLANIFIEE') {
+  <form class="ligne" (submit)="$event.preventDefault(); planifier.emit(date())">
+    <input
+      type="datetime-local"
+      required
+      aria-label="Date et heure de la soutenance"
+      [value]="date()"
+      (input)="date.set($any($event.target).value)"
+    />
+    <button class="bouton" [class.secondaire]="statut() === 'SOUTENANCE_PLANIFIEE'">
+      {{ statut() === 'SOUTENANCE_PLANIFIEE' ? 'Changer la date' : 'Planifier la soutenance' }}
+    </button>
+  </form>
+}
+
+<div class="actions">
+  @if (suivant(); as etat) {
+    <button type="button" class="bouton" (click)="changer.emit(etat.statut)">
+      {{ etat.libelle }}
+    </button>
+  }
+  @if (admin() && statut() === 'ANNULE') {
+    <button type="button" class="bouton" (click)="changer.emit('INITIAL')">
+      Réactiver le stage
+    </button>
+  }
+  @if (admin() && statut() !== 'ANNULE' && statut() !== 'SOUTENU') {
+    <button type="button" class="bouton secondaire" (click)="annuler.emit()">
+      Annuler le stage
+    </button>
+  }
+</div>
+
+@if (!admin() && statut() === 'AFFECTE') {
+  <details class="tiroir">
+    <summary>Rejeter l'affectation</summary>
+    <form (submit)="$event.preventDefault(); rejeter.emit(motif())">
+      <div class="champ">
+        <label for="motif">Motif, facultatif</label>
+        <textarea
+          id="motif"
+          rows="3"
+          maxlength="500"
+          [value]="motif()"
+          (input)="motif.set($any($event.target).value)"
+        ></textarea>
+      </div>
+      <button class="bouton danger">Rejeter</button>
+    </form>
+  </details>
+}
