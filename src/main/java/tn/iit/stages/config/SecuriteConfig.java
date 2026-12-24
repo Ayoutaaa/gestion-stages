@@ -17,6 +17,8 @@ public class SecuriteConfig {
                 .authorizeHttpRequests(acces -> acces
                         .requestMatchers("/connexion", "/css/**", "/js/**", "/fonts/**", "/favicon.svg", "/error")
                         .permitAll()
+                        // Les fichiers d'Angular sont publics : les données, elles, viennent de l'API protégée
+                        .requestMatchers("/app", "/app/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/enseignant/**").hasRole("ENSEIGNANT")
                         .requestMatchers("/etudiant/**").hasRole("ETUDIANT")

@@ -1,0 +1,12 @@
+/* Le style du site vient de /css/stages.css. Ici, seulement ce qui est propre à Angular :
+   les balises des composants ne doivent pas compter dans la mise en page. */
+app-root,
+app-gabarit,
+app-messages,
+router-outlet + * {
+  display: contents;
+}
+
+router-outlet {
+  display: none;
+}
