@@ -1,0 +1,73 @@
+@if (stage(); as s) {
+  <header class="titre">
+    <h1>Avancement</h1>
+    <p class="sous-titre">
+      {{
+        s.avancementOuvert
+          ? 'Bougez un curseur, puis enregistrez.'
+          : "L'avancement se déclare seulement pendant le stage. Il est fermé pour le moment."
+      }}
+    </p>
+  </header>
+}
+<app-messages />
+
+@if (stage(); as s) {
+  <main id="page">
+    <figure
+      progression
+      [avancement]="total()"
+      [joursRestants]="s.joursRestants"
+      [etapes]="etapes()"
+    ></figure>
+
+    @if (etapes().length === 0) {
+      <p class="vide">
+        Votre encadrant n'a pas encore défini les étapes. Vous pourrez déclarer votre avancement
+        ensuite.
+      </p>
+    } @else {
+      <ol class="curseurs">
+        @for (etape of etapes(); track etape.id) {
+          @let validee = etape.statut === 'VALIDEE';
+          @let ouverte = s.avancementOuvert && !validee;
+          <li class="bloc">
+            <div>
+              <h2>{{ etape.titre }}</h2>
+              @if (etape.description) {
+                <p>{{ etape.description }}</p>
+              }
+              @if (etape.dateLimite) {
+                <p class="discret">À finir le {{ etape.dateLimite | date: 'd MMMM yyyy' }}</p>
+              }
+              <app-statut [etape]="etape.statut" />
+            </div>
+            <form (submit)="$event.preventDefault(); enregistrer(etape)">
+              <output [attr.for]="'curseur-' + etape.id">{{ etape.avancement }} %</output>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                [id]="'curseur-' + etape.id"
+                [value]="etape.avancement"
+                [disabled]="!ouverte"
+                [attr.aria-label]="'Avancement de ' + etape.titre"
+                [style.--fait]="etape.avancement + '%'"
+                (input)="bouger(etape, $any($event.target).value)"
+              />
+              @if (ouverte) {
+                <button class="bouton">Enregistrer</button>
+              }
+              @if (validee) {
+                <p class="discret">Validée par votre encadrant, elle ne change plus.</p>
+              }
+            </form>
+          </li>
+        }
+      </ol>
+    }
+  </main>
+} @else if (stage() === null) {
+  <app-sans-stage />
+}

@@ -1,0 +1,95 @@
+@if (stage(); as s) {
+  <header class="titre">
+    <h1>{{ s.sujet }}</h1>
+    <p class="sous-titre">Chez {{ s.entreprise.nom }}</p>
+    @if (!s.encadrant) {
+      <a class="bouton" routerLink="/etudiant/encadrement">Demander un encadrant</a>
+    }
+    @if (s.avancementOuvert) {
+      <a class="bouton" routerLink="/etudiant/avancement">Déclarer mon avancement</a>
+    }
+  </header>
+}
+<app-messages />
+
+@if (stage(); as s) {
+  <main id="page">
+    <figure
+      progression
+      [avancement]="s.avancement"
+      [joursRestants]="s.joursRestants"
+      [etapes]="s.etapes"
+    ></figure>
+
+    <section class="bloc" aria-labelledby="titre-cycle">
+      <h2 id="titre-cycle">État du stage</h2>
+      <div parcours [statut]="s.statut"></div>
+      @if (s.dateSoutenance; as soutenance) {
+        <p class="fort">
+          Soutenance le {{ soutenance | date: 'd MMMM yyyy' }} à {{ soutenance | date: 'HH:mm' }}
+        </p>
+      }
+    </section>
+
+    <div class="chiffres">
+      <div class="chiffre">
+        <span>Prochaine étape</span>
+        @if (prochaineEtape(); as etape) {
+          <strong>{{ etape.titre }}</strong>
+          @if (etape.dateLimite) {
+            <small>À finir le {{ etape.dateLimite | date: 'd MMMM' }}</small>
+          }
+        } @else {
+          <strong>{{ s.etapes.length === 0 ? 'À définir' : 'Tout est fini' }}</strong>
+        }
+        <svg icone="suivi"></svg>
+      </div>
+      <div class="chiffre">
+        <span>Avant la fin du stage</span>
+        <strong>{{ s.joursRestants }} {{ s.joursRestants > 1 ? 'jours' : 'jour' }}</strong>
+        <small>Fin le {{ s.dateFin | date: 'd MMMM yyyy' }}</small>
+        <svg icone="reunion"></svg>
+      </div>
+      <div class="chiffre">
+        <span>Encadrant</span>
+        @if (s.encadrant; as encadrant) {
+          <strong>{{ encadrant.nomComplet }}</strong>
+          <small
+            ><a [href]="'mailto:' + encadrant.email">{{ encadrant.email }}</a></small
+          >
+        } @else {
+          <strong>Pas encore</strong>
+        }
+        <svg icone="enseignant"></svg>
+      </div>
+      <div class="chiffre choisi">
+        <span>Prochaine réunion</span>
+        @if (prochaineReunion(); as reunion) {
+          <strong>{{ reunion.dateHeure | date: 'd MMMM' }}</strong>
+          <small
+            >{{ reunion.dateHeure | date: 'HH:mm'
+            }}{{ reunion.lieu ? ', ' + reunion.lieu : '' }}</small
+          >
+        } @else {
+          <strong>Aucune</strong>
+        }
+        <svg icone="horloge"></svg>
+      </div>
+    </div>
+
+    <div class="colonnes">
+      <section class="bloc" aria-labelledby="titre-dernier">
+        <h2 id="titre-dernier">Dernier retour de l'encadrant</h2>
+        @if (s.observations[0]; as retour) {
+          <p class="texte">{{ retour.contenu }}</p>
+          <a routerLink="/etudiant/retours">Lire tous les retours</a>
+        } @else {
+          <p class="vide">Votre encadrant n'a pas encore laissé de retour.</p>
+        }
+      </section>
+      <section infosStage [stage]="s"></section>
+    </div>
+  </main>
+} @else if (stage() === null) {
+  <app-sans-stage />
+}

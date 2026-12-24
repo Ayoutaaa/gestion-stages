@@ -1,0 +1,99 @@
+<header class="titre">
+  <h1>Encadrement</h1>
+  <p class="sous-titre">
+    Demandez à un enseignant d'encadrer votre stage. Il peut accepter ou refuser.
+  </p>
+  <div class="bandeau">
+    <svg icone="enseignant"></svg>
+    @if (encadrement(); as e) {
+      <p>
+        {{
+          e.encadrant ? 'Votre encadrant : ' + e.encadrant.nomComplet : 'Vous cherchez un encadrant'
+        }}
+      </p>
+    }
+  </div>
+</header>
+<app-messages />
+
+<main id="page">
+  @if (encadrement(); as e) {
+    <div class="colonnes">
+      @if (e.encadrant; as encadrant) {
+        <section class="bloc" aria-labelledby="titre-encadrant">
+          <h2 id="titre-encadrant">Votre encadrant</h2>
+          <dl class="fiche">
+            <div>
+              <dt>Nom</dt>
+              <dd>{{ encadrant.nomComplet }}</dd>
+            </div>
+            @if (encadrant.specialite) {
+              <div>
+                <dt>Spécialité</dt>
+                <dd>{{ encadrant.specialite }}</dd>
+              </div>
+            }
+            <div>
+              <dt>Email</dt>
+              <dd>
+                <a [href]="'mailto:' + encadrant.email">{{ encadrant.email }}</a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      } @else {
+        <form class="bloc formulaire" [formGroup]="formulaire" (ngSubmit)="envoyer()">
+          <h2>Envoyer une demande</h2>
+          <app-champ
+            nom="enseignantId"
+            libelle="Enseignant"
+            invite="Choisir un enseignant"
+            aide="Vous pouvez demander à plusieurs enseignants. Le premier qui accepte devient votre encadrant."
+            [choix]="choix()"
+            [controle]="formulaire.controls.enseignantId"
+          />
+          <app-champ
+            nom="message"
+            libelle="Votre message"
+            type="textarea"
+            aide="Présentez votre sujet en quelques lignes."
+            [controle]="formulaire.controls.message"
+          />
+          <button class="bouton" [disabled]="envoi.enCours()">Envoyer la demande</button>
+        </form>
+      }
+
+      <section class="bloc" aria-labelledby="titre-demandes">
+        <h2 id="titre-demandes">Vos demandes</h2>
+        @if (e.demandes.length === 0) {
+          <p class="vide">Aucune demande envoyée.</p>
+        } @else {
+          <ul class="fil">
+            @for (demande of e.demandes; track demande.id) {
+              <li>
+                <p class="genre">
+                  <span>{{ demande.enseignant }}</span>
+                  <app-statut [demande]="demande.statut" />
+                </p>
+                <p class="discret">Envoyée le {{ demande.dateDemande | date: 'd MMMM yyyy' }}</p>
+                @if (demande.message) {
+                  <p class="texte">{{ demande.message }}</p>
+                }
+                @if (demande.motif) {
+                  <p class="texte"><span class="fort">Réponse :</span> {{ demande.motif }}</p>
+                }
+                @if (demande.statut === 'EN_ATTENTE') {
+                  <form (submit)="$event.preventDefault(); annuler(demande)">
+                    <button class="lien danger">
+                      Annuler la demande<span class="invisible"> à {{ demande.enseignant }}</span>
+                    </button>
+                  </form>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</main>

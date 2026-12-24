@@ -29,6 +29,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./enseignant/enseignant.routes').then((m) => m.routesEnseignant),
       },
+      {
+        path: 'etudiant',
+        canActivate: [gardeRole('ETUDIANT')],
+        loadChildren: () => import('./etudiant/etudiant.routes').then((m) => m.routesEtudiant),
+      },
       { path: '**', title: 'Page introuvable - Gestion des stages', component: Introuvable },
     ],
   },

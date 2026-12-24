@@ -1,0 +1,46 @@
+@if (stage(); as s) {
+  <header class="titre">
+    <h1>Vos livrables</h1>
+    <p class="sous-titre">Déposez ici vos documents et vos liens.</p>
+    <div class="bandeau">
+      <svg icone="livrable"></svg>
+      <p>{{ total() }}</p>
+    </div>
+  </header>
+}
+<app-messages />
+
+@if (stage(); as s) {
+  <main id="page">
+    <div class="colonnes">
+      <form class="bloc formulaire" [formGroup]="formulaire" (ngSubmit)="deposer()">
+        <h2>Déposer un livrable</h2>
+        <app-champ nom="titre" libelle="Titre" [controle]="formulaire.controls.titre" />
+        <app-champ
+          nom="lien"
+          libelle="Lien"
+          type="url"
+          aide="Lien vers le document ou le dépôt : Drive, GitHub, etc. Vérifiez que votre encadrant peut l'ouvrir."
+          [controle]="formulaire.controls.lien"
+        />
+        <app-champ
+          nom="description"
+          libelle="Description"
+          type="textarea"
+          [controle]="formulaire.controls.description"
+        />
+        <button class="bouton" [disabled]="envoi.enCours()">Déposer le livrable</button>
+      </form>
+      <section class="bloc" aria-labelledby="titre-deposes">
+        <h2 id="titre-deposes">Déjà déposés</h2>
+        @if (s.livrables.length === 0) {
+          <p class="vide">Rien pour le moment. Votre premier livrable apparaîtra ici.</p>
+        } @else {
+          <ul [livrables]="s.livrables"></ul>
+        }
+      </section>
+    </div>
+  </main>
+} @else if (stage() === null) {
+  <app-sans-stage />
+}
