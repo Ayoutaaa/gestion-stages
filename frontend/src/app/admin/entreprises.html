@@ -1,0 +1,73 @@
+<header class="titre">
+  <h1>Entreprises d'accueil</h1>
+  <p class="sous-titre">Les entreprises qui reçoivent vos étudiants.</p>
+  <div class="bandeau">
+    <svg icone="entreprise"></svg>
+    <p>{{ total() }}</p>
+    <a class="bouton" routerLink="/admin/entreprises/nouvelle">Ajouter une entreprise</a>
+  </div>
+</header>
+<app-messages />
+
+<main id="page">
+  <div class="recherche" role="search">
+    <input
+      type="search"
+      placeholder="Nom ou secteur"
+      aria-label="Nom ou secteur"
+      (input)="recherche.set($any($event.target).value)"
+    />
+  </div>
+  @if (resultats(); as entreprises) {
+    @if (entreprises.length === 0) {
+      <p class="vide">
+        {{
+          recherche()
+            ? 'Aucun résultat. Essayez un autre mot.'
+            : 'Aucune entreprise. Ajoutez la première.'
+        }}
+      </p>
+    } @else {
+      <section class="cadre">
+        <table class="liste">
+          <caption class="invisible">
+            Entreprises
+          </caption>
+          <thead>
+            <tr>
+              <th>Entreprise</th>
+              <th>Secteur</th>
+              <th>Adresse</th>
+              <th>Contact</th>
+              <th><span class="invisible">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entreprise of entreprises; track entreprise.id) {
+              <tr>
+                <td data-titre="Entreprise">
+                  <strong class="fort">{{ entreprise.nom }}</strong>
+                </td>
+                <td data-titre="Secteur">{{ entreprise.secteur }}</td>
+                <td data-titre="Adresse">{{ entreprise.adresse }}</td>
+                <td data-titre="Contact">
+                  {{ entreprise.email }} <span class="discret">{{ entreprise.telephone }}</span>
+                </td>
+                <td class="gestes">
+                  <a [routerLink]="['/admin/entreprises', entreprise.id, 'modifier']"
+                    >Modifier<span class="invisible"> {{ entreprise.nom }}</span></a
+                  >
+                  <form (submit)="$event.preventDefault(); supprimer(entreprise)">
+                    <button class="lien danger">
+                      Supprimer<span class="invisible"> {{ entreprise.nom }}</span>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+</main>

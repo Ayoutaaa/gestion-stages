@@ -1,0 +1,69 @@
+<header class="titre">
+  <h1>{{ id() ? 'Modifier le stage' : 'Ajouter un stage' }}</h1>
+  <p class="sous-titre">L'encadrant ajoutera ensuite les étapes du stage.</p>
+  <div class="bandeau">
+    <svg icone="stage"></svg>
+    <p>{{ stage()?.etudiant?.nomComplet ?? 'Nouveau stage' }}</p>
+  </div>
+</header>
+<app-messages />
+
+<main id="page" class="etroit">
+  <form class="bloc formulaire" [formGroup]="formulaire" (ngSubmit)="enregistrer()">
+    @if (etudiants()?.length === 0) {
+      <p class="vide">
+        Tous les étudiants ont déjà un stage.
+        <a routerLink="/admin/etudiants/nouveau">Ajoutez un étudiant</a> d'abord.
+      </p>
+    }
+    @if (entreprises()?.length === 0) {
+      <p class="vide">
+        Aucune entreprise.
+        <a routerLink="/admin/entreprises/nouvelle">Ajoutez une entreprise</a> d'abord.
+      </p>
+    }
+    <div class="grille">
+      <app-champ
+        nom="etudiantId"
+        libelle="Étudiant"
+        invite="Choisir un étudiant"
+        [choix]="etudiants() ?? []"
+        [controle]="formulaire.controls.etudiantId"
+      />
+      <app-champ
+        nom="entrepriseId"
+        libelle="Entreprise"
+        invite="Choisir une entreprise"
+        [choix]="entreprises() ?? []"
+        [controle]="formulaire.controls.entrepriseId"
+      />
+      <div class="toute-largeur">
+        <app-champ nom="sujet" libelle="Sujet" [controle]="formulaire.controls.sujet" />
+        <app-champ
+          nom="description"
+          libelle="Description"
+          type="textarea"
+          [controle]="formulaire.controls.description"
+        />
+      </div>
+      <app-champ
+        nom="dateDebut"
+        libelle="Date de début"
+        type="date"
+        [controle]="formulaire.controls.dateDebut"
+      />
+      <app-champ
+        nom="dateFin"
+        libelle="Date de fin"
+        type="date"
+        [controle]="formulaire.controls.dateFin"
+      />
+    </div>
+    <div class="actions">
+      <button class="bouton" [disabled]="envoi.enCours()">
+        {{ id() ? 'Enregistrer' : 'Ajouter le stage' }}
+      </button>
+      <a class="bouton secondaire" [routerLink]="retour()">Annuler</a>
+    </div>
+  </form>
+</main>

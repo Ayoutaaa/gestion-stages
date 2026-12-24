@@ -1,0 +1,77 @@
+<header class="titre">
+  <h1>Enseignants</h1>
+  <p class="sous-titre">Chaque enseignant suit les stages de ses étudiants.</p>
+  <div class="bandeau">
+    <svg icone="enseignant"></svg>
+    <p>{{ total() }}</p>
+    <a class="bouton" routerLink="/admin/enseignants/nouveau">Ajouter un enseignant</a>
+  </div>
+</header>
+<app-messages />
+
+<main id="page">
+  <div class="recherche" role="search">
+    <input
+      type="search"
+      placeholder="Nom ou spécialité"
+      aria-label="Nom ou spécialité"
+      (input)="recherche.set($any($event.target).value)"
+    />
+  </div>
+  @if (resultats(); as enseignants) {
+    @if (enseignants.length === 0) {
+      <p class="vide">
+        {{
+          recherche()
+            ? 'Aucun résultat. Essayez un autre mot.'
+            : 'Aucun enseignant. Ajoutez le premier.'
+        }}
+      </p>
+    } @else {
+      <section class="cadre">
+        <table class="liste">
+          <caption class="invisible">
+            Enseignants
+          </caption>
+          <thead>
+            <tr>
+              <th>Enseignant</th>
+              <th>Spécialité</th>
+              <th>Téléphone</th>
+              <th>Étudiants suivis</th>
+              <th><span class="invisible">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (enseignant of enseignants; track enseignant.id) {
+              <tr>
+                <td data-titre="Enseignant">
+                  <strong class="fort">{{ enseignant.nomComplet }}</strong>
+                  <span class="discret">{{ enseignant.email }}</span>
+                  @if (!enseignant.avecCompte) {
+                    <span class="statut alerte">Sans mot de passe</span>
+                  }
+                </td>
+                <td data-titre="Spécialité">{{ enseignant.specialite }}</td>
+                <td data-titre="Téléphone">{{ enseignant.telephone }}</td>
+                <td data-titre="Étudiants suivis">
+                  {{ enseignant.etudiantsSuivis.join(', ') || 'Aucun' }}
+                </td>
+                <td class="gestes">
+                  <a [routerLink]="['/admin/enseignants', enseignant.id, 'modifier']"
+                    >Modifier<span class="invisible"> {{ enseignant.nomComplet }}</span></a
+                  >
+                  <form (submit)="$event.preventDefault(); supprimer(enseignant)">
+                    <button class="lien danger">
+                      Supprimer<span class="invisible"> {{ enseignant.nomComplet }}</span>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+</main>
