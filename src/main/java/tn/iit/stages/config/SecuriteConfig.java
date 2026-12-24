@@ -7,6 +7,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+/** Les règles des pages SSR. Celles de l'API REST sont dans SecuriteApiConfig. */
 @Configuration
 public class SecuriteConfig {
 
@@ -19,8 +20,6 @@ public class SecuriteConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/enseignant/**").hasRole("ENSEIGNANT")
                         .requestMatchers("/etudiant/**").hasRole("ETUDIANT")
-                        // Étudiant 2 : ouvrir ici aux autres rôles les adresses REST dont l'interface CSR a besoin
-                        .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(formulaire -> formulaire
                         .loginPage("/connexion")
