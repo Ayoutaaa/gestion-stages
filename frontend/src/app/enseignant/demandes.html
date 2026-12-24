@@ -1,0 +1,97 @@
+<header class="titre">
+  <h1>Demandes d'encadrement</h1>
+  <p class="sous-titre">
+    Des étudiants vous demandent de les encadrer. Vous êtes libre d'accepter ou de refuser.
+  </p>
+  <div class="bandeau">
+    <svg icone="demande"></svg>
+    <p>{{ total() }}</p>
+  </div>
+</header>
+<app-messages />
+
+<main id="page">
+  @if (enAttente().length > 0) {
+    <section aria-labelledby="titre-attente">
+      <h2 id="titre-attente">À traiter</h2>
+      <ul class="demandes">
+        @for (demande of enAttente(); track demande.id) {
+          <li class="bloc">
+            <div>
+              <h3>{{ demande.etudiant.nomComplet }}</h3>
+              <p class="discret">
+                {{ demande.matricule }}{{ demande.filiere ? ', ' + demande.filiere : '' }},
+                <a [href]="'mailto:' + demande.etudiant.email">{{ demande.etudiant.email }}</a>
+              </p>
+              <p class="discret">Reçue le {{ demande.dateDemande | date: 'd MMMM yyyy' }}</p>
+            </div>
+            @if (demande.sujet) {
+              <p>
+                <span class="fort">{{ demande.sujet }}</span><br /><span class="discret"
+                  >Chez {{ demande.entreprise }}</span
+                >
+              </p>
+            } @else {
+              <p class="vide">Pas encore de stage enregistré.</p>
+            }
+            @if (demande.message) {
+              <p class="texte">{{ demande.message }}</p>
+            }
+            <form (submit)="$event.preventDefault(); accepter(demande)">
+              <button class="bouton">
+                Accepter<span class="invisible"> {{ demande.etudiant.nomComplet }}</span>
+              </button>
+            </form>
+            <details class="tiroir">
+              <summary>
+                Refuser<span class="invisible"> {{ demande.etudiant.nomComplet }}</span>
+              </summary>
+              <form (submit)="$event.preventDefault(); refuser(demande, motif.value)">
+                <div class="champ">
+                  <label [for]="'motif-' + demande.id">Motif, facultatif</label>
+                  <textarea #motif rows="3" maxlength="500" [id]="'motif-' + demande.id"></textarea>
+                </div>
+                <button class="bouton danger">Refuser la demande</button>
+              </form>
+            </details>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (demandes()) {
+    <section aria-labelledby="titre-traitees">
+      <h2 id="titre-traitees">Déjà traitées</h2>
+      @if (traitees().length === 0) {
+        <p class="vide">Aucune demande traitée pour le moment.</p>
+      } @else {
+        <div class="cadre">
+          <table class="liste">
+            <thead>
+              <tr>
+                <th>Étudiant</th>
+                <th>Reçue le</th>
+                <th>Réponse</th>
+                <th>Motif</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (demande of traitees(); track demande.id) {
+                <tr>
+                  <td data-titre="Étudiant">
+                    <strong>{{ demande.etudiant.nomComplet }}</strong>
+                    <span class="discret">{{ demande.matricule }}</span>
+                  </td>
+                  <td data-titre="Reçue le">{{ demande.dateDemande | date: 'd MMMM yyyy' }}</td>
+                  <td data-titre="Réponse"><app-statut [demande]="demande.statut" /></td>
+                  <td data-titre="Motif">{{ demande.motif }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

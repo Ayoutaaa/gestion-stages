@@ -1,0 +1,148 @@
+@if (stage(); as s) {
+  <header class="titre">
+    <h1>{{ s.etudiant.nomComplet }}</h1>
+    <p class="sous-titre">{{ s.sujet }}</p>
+  </header>
+}
+<app-messages />
+
+@if (stage(); as s) {
+  <main id="page">
+    <figure
+      progression
+      [avancement]="s.avancement"
+      [joursRestants]="s.joursRestants"
+      [etapes]="s.etapes"
+    ></figure>
+
+    <div class="colonnes">
+      <div>
+        <section
+          cycle
+          [stage]="s"
+          (changer)="changer($event)"
+          (planifier)="planifier($event)"
+          (rejeter)="rejeter(s, $event)"
+        ></section>
+
+        <section class="bloc" aria-labelledby="titre-etapes">
+          <h2 id="titre-etapes">Étapes</h2>
+          @if (s.etapes.length === 0) {
+            <p class="vide">Aucune étape. Ajoutez la première pour organiser le stage.</p>
+          } @else {
+            <ol [etapes]="s.etapes" peutValider (valider)="validerEtape($event)"></ol>
+          }
+          <details class="tiroir" #tiroirEtape>
+            <summary>Ajouter une étape</summary>
+            <form [formGroup]="etape" (ngSubmit)="ajouterEtape(tiroirEtape)">
+              <app-champ nom="titre" libelle="Titre" [controle]="etape.controls.titre" />
+              <app-champ
+                nom="dateLimite"
+                libelle="À finir le"
+                type="date"
+                [controle]="etape.controls.dateLimite"
+              />
+              <app-champ
+                nom="description"
+                libelle="Description"
+                type="textarea"
+                [controle]="etape.controls.description"
+              />
+              <button class="bouton" [disabled]="envoi.enCours()">Ajouter l'étape</button>
+            </form>
+          </details>
+        </section>
+
+        <section class="bloc" aria-labelledby="titre-reunions">
+          <h2 id="titre-reunions">Réunions</h2>
+          @if (s.reunions.length === 0) {
+            <p class="vide">Aucune réunion.</p>
+          } @else {
+            <ul class="agenda">
+              @for (rdv of s.reunions; track rdv.id) {
+                <li>
+                  <app-calendrier [date]="rdv.dateHeure" />
+                  <div>
+                    <strong class="fort">{{ rdv.ordreDuJour || 'Réunion de suivi' }}</strong>
+                    <p class="discret">
+                      {{ rdv.dateHeure | date: 'HH:mm' }}{{ rdv.lieu ? ', ' + rdv.lieu : '' }}
+                    </p>
+                    @if (rdv.compteRendu) {
+                      <p class="texte">{{ rdv.compteRendu }}</p>
+                    }
+                    <div class="gestes">
+                      <a [routerLink]="['/enseignant/stages', s.id, 'reunions', rdv.id]"
+                        >Modifier ou écrire le compte rendu</a
+                      >
+                      <form (submit)="$event.preventDefault(); supprimerReunion(rdv)">
+                        <button class="lien danger">Supprimer</button>
+                      </form>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+          <details class="tiroir" #tiroirReunion>
+            <summary>Planifier une réunion</summary>
+            <form [formGroup]="reunion" (ngSubmit)="planifierReunion(tiroirReunion)">
+              <app-champ
+                nom="dateHeure"
+                libelle="Date et heure"
+                type="datetime-local"
+                [controle]="reunion.controls.dateHeure"
+              />
+              <app-champ nom="lieu" libelle="Salle ou lien" [controle]="reunion.controls.lieu" />
+              <app-champ
+                nom="ordreDuJour"
+                libelle="Ordre du jour"
+                [controle]="reunion.controls.ordreDuJour"
+              />
+              <button class="bouton" [disabled]="envoi.enCours()">Planifier la réunion</button>
+            </form>
+          </details>
+        </section>
+      </div>
+
+      <div>
+        <section class="bloc" aria-labelledby="titre-retours">
+          <h2 id="titre-retours">Vos retours</h2>
+          <form class="ecrire" [formGroup]="retour" (ngSubmit)="envoyerRetour(s)">
+            <fieldset class="bascule">
+              <legend class="invisible">Type de retour</legend>
+              <label
+                ><input type="radio" formControlName="type" value="OBSERVATION" /><span
+                  >Observation</span
+                ></label
+              >
+              <label
+                ><input type="radio" formControlName="type" value="RECOMMANDATION" /><span
+                  >Recommandation</span
+                ></label
+              >
+            </fieldset>
+            <app-champ
+              nom="contenu"
+              libelle="Votre message"
+              type="textarea"
+              [controle]="retour.controls.contenu"
+            />
+            <button class="bouton" [disabled]="envoi.enCours()">Envoyer le retour</button>
+          </form>
+          <ul [observations]="s.observations"></ul>
+        </section>
+
+        <section class="bloc" aria-labelledby="titre-livrables">
+          <h2 id="titre-livrables">Livrables</h2>
+          @if (s.livrables.length === 0) {
+            <p class="vide">{{ s.etudiant.nomComplet }} n'a encore rien déposé.</p>
+          } @else {
+            <ul [livrables]="s.livrables"></ul>
+          }
+        </section>
+
+        <section infosStage pourEnseignant [stage]="s"></section>
+      </div>
+    </div>
+  </main>
+}

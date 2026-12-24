@@ -1,0 +1,78 @@
+<header class="titre">
+  <h1>Vos étudiants</h1>
+  <p class="sous-titre">Bonjour {{ moi()?.nomComplet }}, voici les stages que vous suivez.</p>
+  @if (espace()?.demandesEnAttente; as demandes) {
+    <a class="bouton" routerLink="/enseignant/demandes"
+      >{{ demandes }} {{ demandes > 1 ? 'demandes' : 'demande' }} à traiter</a
+    >
+  }
+  <div class="bandeau">
+    <svg icone="tendance"></svg>
+    <p>{{ aValider() }}</p>
+  </div>
+</header>
+<app-messages />
+
+<main id="page">
+  @if (espace(); as e) {
+    <div class="chiffres">
+      <div class="chiffre">
+        <span>Stages suivis</span><strong>{{ e.stages.length }}</strong>
+        <svg icone="stage"></svg>
+      </div>
+      <div class="chiffre">
+        <span>En retard</span><strong>{{ retards() }}</strong>
+        <svg icone="alerte"></svg>
+      </div>
+      <div class="chiffre">
+        <span>Encore sans stage</span><strong>{{ e.sansStage.length }}</strong>
+        <svg icone="etudiant"></svg>
+      </div>
+      <div class="chiffre choisi">
+        <span>Prochaine réunion</span>
+        @if (e.prochainesReunions[0]; as rdv) {
+          <strong>{{ rdv.reunion.dateHeure | date: 'd MMMM' }}</strong>
+          <small>{{ rdv.reunion.dateHeure | date: 'HH:mm' }}, {{ rdv.etudiant }}</small>
+        } @else {
+          <strong>Aucune</strong>
+        }
+        <svg icone="horloge"></svg>
+      </div>
+    </div>
+
+    <section aria-labelledby="titre-suivi">
+      <h2 id="titre-suivi">Suivi des stages</h2>
+      @if (e.stages.length === 0) {
+        <p class="vide">Aucun de vos étudiants n'a de stage pour le moment.</p>
+      } @else {
+        <div tableauStages [stages]="e.stages" adresse="/enseignant/stages"></div>
+      }
+    </section>
+
+    <div class="colonnes">
+      <section class="bloc" aria-labelledby="titre-reunions">
+        <h2 id="titre-reunions">Prochaines réunions</h2>
+        @if (e.prochainesReunions.length === 0) {
+          <p class="vide">
+            Rien de prévu. Ouvrez la fiche d'un étudiant pour planifier une réunion.
+          </p>
+        } @else {
+          <ul [agenda]="e.prochainesReunions"></ul>
+        }
+      </section>
+      @if (e.sansStage.length > 0) {
+        <section class="bloc" aria-labelledby="titre-sans">
+          <h2 id="titre-sans">Encore sans stage</h2>
+          <ul class="fil">
+            @for (etudiant of e.sansStage; track etudiant.id) {
+              <li>
+                <strong class="fort">{{ etudiant.nomComplet }}</strong>
+                <p class="discret">{{ etudiant.email }}</p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  }
+</main>
