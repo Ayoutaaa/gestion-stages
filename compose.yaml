@@ -22,7 +22,7 @@ services:
       DB_USERNAME: root
       DB_PASSWORD: ""
     ports:
-      - "8080"
+      - "9090:8080"
 
   phpmyadmin:
     image: phpmyadmin

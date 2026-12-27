@@ -40,13 +40,7 @@ import tn.iit.stages.entity.Role;
 import tn.iit.stages.entity.Stage;
 import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.security.Utilisateur;
-import tn.iit.stages.service.CompteService;
-import tn.iit.stages.service.DemandeService;
-import tn.iit.stages.service.EnseignantService;
-import tn.iit.stages.service.EntrepriseService;
-import tn.iit.stages.service.EtudiantService;
-import tn.iit.stages.service.StageService;
-import tn.iit.stages.service.SuiviService;
+import tn.iit.stages.service.*;
 import tn.iit.stages.web.rest.FicheStage;
 
 /** Pages et droits d'accès, avec des services simulés : aucune base de données n'est nécessaire. */

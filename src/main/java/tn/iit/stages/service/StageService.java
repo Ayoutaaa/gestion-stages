@@ -8,10 +8,13 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tn.iit.stages.entity.Etape;
 import tn.iit.stages.entity.Stage;
+import tn.iit.stages.entity.StatutEtape;
 import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
+import tn.iit.stages.repository.EtapeRepository;
 import tn.iit.stages.repository.StageRepository;
 import tn.iit.stages.repository.StagesParEntreprise;
 
@@ -22,12 +25,14 @@ public class StageService {
     private final StageRepository stages;
     private final EtudiantService etudiantService;
     private final EntrepriseService entrepriseService;
+    private final EtapeRepository etapes;
 
     public StageService(StageRepository stages, EtudiantService etudiantService,
-                        EntrepriseService entrepriseService) {
+                        EntrepriseService entrepriseService, EtapeRepository etapes) {
         this.stages = stages;
         this.etudiantService = etudiantService;
         this.entrepriseService = entrepriseService;
+        this.etapes = etapes;
     }
 
     @Transactional(readOnly = true)
@@ -88,6 +93,9 @@ public class StageService {
         if (statut == StatutStage.SOUTENANCE_PLANIFIEE) {
             throw new RegleMetierException("Choisissez la date de la soutenance");
         }
+        if (statut == StatutStage.PRET_SOUTENANCE) {
+            verifierEtapesValidees(id);
+        }
         if (statut == StatutStage.INITIAL) {
             // Après un rejet, l'étudiant cherche un autre encadrant ; après une annulation, il garde le sien
             if (stage.getStatut() == StatutStage.AFFECTE) {
@@ -137,6 +145,15 @@ public class StageService {
     private void verifierPassage(Stage stage, StatutStage statut) {
         if (!stage.getStatut().peutPasserA(statut)) {
             throw new RegleMetierException("Ce changement ne respecte pas l'ordre des états du stage");
+        }
+    }
+
+    // Prêt à soutenir : le stage a des étapes et l'encadrant les a toutes validées
+    private void verifierEtapesValidees(Long stageId) {
+        List<Etape> suivies = etapes.findByStageIdOrderByOrdre(stageId);
+        if (suivies.isEmpty()
+                || suivies.stream().anyMatch(etape -> etape.getStatut() != StatutEtape.VALIDEE)) {
+            throw new RegleMetierException("Toutes les étapes doivent être validées avant la soutenance");
         }
     }
 

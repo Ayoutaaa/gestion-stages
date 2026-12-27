@@ -19,13 +19,7 @@ import tn.iit.stages.entity.Reunion;
 import tn.iit.stages.entity.Stage;
 import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.entity.TypeObservation;
-import tn.iit.stages.service.CompteService;
-import tn.iit.stages.service.DemandeService;
-import tn.iit.stages.service.EnseignantService;
-import tn.iit.stages.service.EntrepriseService;
-import tn.iit.stages.service.EtudiantService;
-import tn.iit.stages.service.StageService;
-import tn.iit.stages.service.SuiviService;
+import tn.iit.stages.service.*;
 
 /**
  * Au démarrage : crée le compte administrateur, puis des données d'exemple si la base est vide.

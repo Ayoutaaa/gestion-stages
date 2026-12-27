@@ -29,11 +29,7 @@ import tn.iit.stages.entity.Enseignant;
 import tn.iit.stages.entity.Stage;
 import tn.iit.stages.exception.RessourceIntrouvableException;
 import tn.iit.stages.security.Utilisateur;
-import tn.iit.stages.service.DemandeService;
-import tn.iit.stages.service.EnseignantService;
-import tn.iit.stages.service.EtudiantService;
-import tn.iit.stages.service.StageService;
-import tn.iit.stages.service.SuiviService;
+import tn.iit.stages.service.*;
 import tn.iit.stages.web.rest.FicheStage;
 
 /** L'étudiant vient toujours de la session, jamais de l'adresse : il ne peut agir que sur son propre stage. */

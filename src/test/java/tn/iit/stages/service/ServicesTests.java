@@ -129,6 +129,7 @@ class ServicesTests {
 
         stageService.changerStatut(id, StatutStage.DEMARRE);
         stageService.changerStatut(id, StatutStage.EN_COURS);
+        validerUneEtape();
         stageService.changerStatut(id, StatutStage.PRET_SOUTENANCE);
         assertThatThrownBy(() -> stageService.changerStatut(id, StatutStage.SOUTENANCE_PLANIFIEE))
                 .isInstanceOf(RegleMetierException.class);
@@ -144,6 +145,31 @@ class ServicesTests {
                 .isInstanceOf(RegleMetierException.class);
     }
 
+    private void validerUneEtape() {
+        Etape etape = suiviService.ajouterEtape(stage.getId(), new Etape("Rapport", 1, null));
+        suiviService.declarerAvancement(etape.getId(), 100);
+        suiviService.validerEtape(etape.getId());
+    }
+
+    @Test
+    void pretASoutenirExigeToutesLesEtapesValidees() {
+        Long id = stage.getId();
+        stageService.changerStatut(id, StatutStage.DEMARRE);
+        stageService.changerStatut(id, StatutStage.EN_COURS);
+        assertThatThrownBy(() -> stageService.changerStatut(id, StatutStage.PRET_SOUTENANCE))
+                .isInstanceOf(RegleMetierException.class);
+
+        validerUneEtape();
+        Etape restante = suiviService.ajouterEtape(id, new Etape("Tests", 2, null));
+        assertThatThrownBy(() -> stageService.changerStatut(id, StatutStage.PRET_SOUTENANCE))
+                .isInstanceOf(RegleMetierException.class);
+
+        suiviService.declarerAvancement(restante.getId(), 100);
+        suiviService.validerEtape(restante.getId());
+        stageService.changerStatut(id, StatutStage.PRET_SOUTENANCE);
+        assertThat(stage.getStatut()).isEqualTo(StatutStage.PRET_SOUTENANCE);
+    }
+
     @Test
     void lAvancementSeDeclareSeulementPendantLeStage() {
         Etape etape = suiviService.ajouterEtape(stage.getId(), new Etape("Analyse", 1, null));
@@ -154,6 +180,8 @@ class ServicesTests {
         suiviService.declarerAvancement(etape.getId(), 20);
         assertThat(stage.getStatut()).isEqualTo(StatutStage.EN_COURS);
 
+        suiviService.declarerAvancement(etape.getId(), 100);
+        suiviService.validerEtape(etape.getId());
         stageService.changerStatut(stage.getId(), StatutStage.PRET_SOUTENANCE);
         assertThatThrownBy(() -> suiviService.declarerAvancement(etape.getId(), 30))
                 .isInstanceOf(RegleMetierException.class);
