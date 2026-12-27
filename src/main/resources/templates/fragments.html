@@ -69,7 +69,7 @@
             <button class="bouton">Réactiver le stage</button>
         </form>
         <form th:if="${admin and statut != 'ANNULE' and statut != 'SOUTENU'}" th:action="@{${adresse} + '/statut'}" method="post"
-              data-action="Annuler le stage" data-confirmer="Annuler ce stage ? Si vous le réactivez, il reprendra depuis le début.">
+              data-action="Annuler le stage" data-confirmer="Annuler ce stage ? Si vous le réactivez, il repartira de son premier état, mais ses étapes seront conservées.">
             <input type="hidden" name="statut" value="ANNULE">
             <button class="bouton secondaire">Annuler le stage</button>
         </form>

@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Size;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
+import tn.iit.stages.entity.Etape;
+
 public class EtapeForm {
 
     @NotBlank(message = "Écrivez le titre de l'étape")
@@ -18,6 +20,14 @@ public class EtapeForm {
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateLimite;
+
+    public static EtapeForm depuis(Etape etape) {
+        EtapeForm form = new EtapeForm();
+        form.titre = etape.getTitre();
+        form.description = etape.getDescription();
+        form.dateLimite = etape.getDateLimite();
+        return form;
+    }
 
     public String getTitre() {
         return titre;

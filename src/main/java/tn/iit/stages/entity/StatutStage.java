@@ -37,6 +37,11 @@ public enum StatutStage {
         return suivants().contains(statut);
     }
 
+    /** Un stage soutenu ou annulé est clos : ses étapes ne changent plus. */
+    public boolean estClos() {
+        return this == SOUTENU || this == ANNULE;
+    }
+
     /** L'étudiant déclare son avancement seulement quand le stage est démarré ou en cours. */
     public boolean accepteAvancement() {
         return this == DEMARRE || this == EN_COURS;

@@ -47,8 +47,27 @@ public class SuiviService {
     }
 
     public Etape ajouterEtape(Long stageId, Etape etape) {
-        etape.setStage(stageService.trouver(stageId));
+        Stage stage = stageService.trouver(stageId);
+        verifierOuvert(stage);
+        // Sinon le stage serait prêt à soutenir avec une étape non validée
+        if (stage.getStatut() == StatutStage.PRET_SOUTENANCE
+                || stage.getStatut() == StatutStage.SOUTENANCE_PLANIFIEE) {
+            throw new RegleMetierException("Le stage attend sa soutenance : on n'ajoute plus d'étape");
+        }
+        etape.setStage(stage);
         return etapes.save(etape);
+    }
+
+    public Etape modifierEtape(Long id, String titre, String description, LocalDate dateLimite) {
+        Etape etape = etapeModifiable(id);
+        etape.setTitre(titre);
+        etape.setDescription(description);
+        etape.setDateLimite(dateLimite);
+        return etape;
+    }
+
+    public void supprimerEtape(Long id) {
+        etapes.delete(etapeModifiable(id));
     }
 
     // L'étudiant déclare son avancement : le statut de l'étape suit le pourcentage
@@ -80,11 +99,28 @@ public class SuiviService {
     // L'encadrant valide seulement une étape terminée
     public Etape validerEtape(Long etapeId) {
         Etape etape = trouverEtape(etapeId);
+        verifierOuvert(etape.getStage());
         if (etape.getStatut() != StatutEtape.TERMINEE) {
             throw new RegleMetierException("Seule une étape terminée peut être validée");
         }
         etape.setStatut(StatutEtape.VALIDEE);
         etape.setDateValidation(LocalDate.now());
+        return etape;
+    }
+
+    private void verifierOuvert(Stage stage) {
+        if (stage.getStatut().estClos()) {
+            throw new RegleMetierException("Ce stage est clos : ses étapes ne changent plus");
+        }
+    }
+
+    // Une étape validée reste telle quelle : elle fait partie de l'historique du stage
+    private Etape etapeModifiable(Long id) {
+        Etape etape = trouverEtape(id);
+        verifierOuvert(etape.getStage());
+        if (etape.getStatut() == StatutEtape.VALIDEE) {
+            throw new RegleMetierException("Une étape validée ne peut plus être modifiée ni supprimée");
+        }
         return etape;
     }
 

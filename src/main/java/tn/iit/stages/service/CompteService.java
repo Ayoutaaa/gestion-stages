@@ -1,5 +1,6 @@
 package tn.iit.stages.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -91,6 +92,10 @@ public class CompteService {
         Compte compte = comptes.findByRoleAndPersonneId(role, personneId).orElse(null);
         if (compte == null && !nouveauMotDePasse) {
             return;
+        }
+        // BCrypt accepte 72 octets au maximum : une lettre accentuée en occupe deux
+        if (nouveauMotDePasse && motDePasse.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new RegleMetierException("Le mot de passe est trop long (les lettres accentuées comptent double)");
         }
         Long compteId = compte == null ? null : compte.getId();
         comptes.findByEmail(email)

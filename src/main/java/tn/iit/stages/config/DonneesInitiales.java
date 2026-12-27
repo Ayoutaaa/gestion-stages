@@ -19,13 +19,7 @@ import tn.iit.stages.entity.Reunion;
 import tn.iit.stages.entity.Stage;
 import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.entity.TypeObservation;
-import tn.iit.stages.service.CompteService;
-import tn.iit.stages.service.DemandeService;
-import tn.iit.stages.service.EnseignantService;
-import tn.iit.stages.service.EntrepriseService;
-import tn.iit.stages.service.EtudiantService;
-import tn.iit.stages.service.StageService;
-import tn.iit.stages.service.SuiviService;
+import tn.iit.stages.service.*;
 
 /**
  * Au démarrage : crée le compte administrateur, puis des données d'exemple si la base est vide.
@@ -158,8 +152,9 @@ public class DonneesInitiales implements CommandLineRunner {
         }
         avancerJusqua(stage, statut, StatutStage.PRET_SOUTENANCE);
         if (statut == StatutStage.SOUTENU) {
-            stages.planifierSoutenance(stage.getId(), fin.atTime(10, 0));
-            stages.changerStatut(stage.getId(), StatutStage.SOUTENU);
+            // Soutenance déjà passée : écrite directement, le service refuse une date passée
+            stage.setDateSoutenance(fin.atTime(10, 0));
+            stage.setStatut(StatutStage.SOUTENU);
         }
         return stage;
     }

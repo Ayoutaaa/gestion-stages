@@ -45,13 +45,7 @@ import tn.iit.stages.entity.StatutStage;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
 import tn.iit.stages.security.Utilisateur;
-import tn.iit.stages.service.CompteService;
-import tn.iit.stages.service.DemandeService;
-import tn.iit.stages.service.EnseignantService;
-import tn.iit.stages.service.EntrepriseService;
-import tn.iit.stages.service.EtudiantService;
-import tn.iit.stages.service.StageService;
-import tn.iit.stages.service.SuiviService;
+import tn.iit.stages.service.*;
 
 /** L'API REST : droits d'accès, format JSON et codes d'erreur, avec des services simulés. */
 @WebMvcTest

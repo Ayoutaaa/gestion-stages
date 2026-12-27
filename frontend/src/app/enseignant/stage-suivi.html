@@ -30,10 +30,22 @@
           @if (s.etapes.length === 0) {
             <p class="vide">Aucune étape. Ajoutez la première pour organiser le stage.</p>
           } @else {
-            <ol [etapes]="s.etapes" peutValider (valider)="validerEtape($event)"></ol>
+            <ol
+              [etapes]="s.etapes"
+              [peutValider]="s.statut !== 'SOUTENU' && s.statut !== 'ANNULE'"
+              (valider)="validerEtape($event)"
+              (modifier)="modifierEtape($event, tiroirEtape)"
+              (supprimer)="supprimerEtape($event, tiroirEtape)"
+            ></ol>
           }
-          <details class="tiroir" #tiroirEtape>
-            <summary>Ajouter une étape</summary>
+          <details
+            class="tiroir"
+            #tiroirEtape
+            [hidden]="s.statut === 'SOUTENU' || s.statut === 'ANNULE'"
+          >
+            <summary>
+              {{ etapeModifiee() === null ? 'Ajouter une étape' : "Modifier l'étape" }}
+            </summary>
             <form [formGroup]="etape" (ngSubmit)="ajouterEtape(tiroirEtape)">
               <app-champ nom="titre" libelle="Titre" [controle]="etape.controls.titre" />
               <app-champ
@@ -48,7 +60,18 @@
                 type="textarea"
                 [controle]="etape.controls.description"
               />
-              <button class="bouton" [disabled]="envoi.enCours()">Ajouter l'étape</button>
+              <button class="bouton" [disabled]="envoi.enCours()">
+                {{ etapeModifiee() === null ? "Ajouter l'étape" : "Enregistrer l'étape" }}
+              </button>
+              @if (etapeModifiee() !== null) {
+                <button
+                  type="button"
+                  class="bouton secondaire"
+                  (click)="abandonnerEtape(tiroirEtape)"
+                >
+                  Annuler
+                </button>
+              }
             </form>
           </details>
         </section>

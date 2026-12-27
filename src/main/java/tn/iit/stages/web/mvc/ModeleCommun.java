@@ -1,5 +1,7 @@
 package tn.iit.stages.web.mvc;
 
+import java.beans.PropertyEditorSupport;
+
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,6 +30,13 @@ public class ModeleCommun {
     @InitBinder({"form", "etapeForm", "reunionForm", "observationForm", "demandeForm", "motif"})
     void nettoyerLesTextes(WebDataBinder lieur) {
         lieur.registerCustomEditor(String.class, new StringTrimmerEditor(true));
+        // Sauf le mot de passe : il est gardé tel quel, sinon il ne correspondrait plus à la connexion
+        lieur.registerCustomEditor(String.class, "motDePasse", new PropertyEditorSupport() {
+            @Override
+            public void setAsText(String texte) {
+                setValue(texte == null || texte.isBlank() ? null : texte);
+            }
+        });
     }
 
     @ExceptionHandler(RessourceIntrouvableException.class)
