@@ -68,6 +68,14 @@ export class EnseignantApi {
     return this.http.post<Etape>(`${API}/stages/${stageId}/etapes/${etapeId}/valider`, null);
   }
 
+  modifierEtape(stageId: number, etapeId: number, saisie: object): Observable<Etape> {
+    return this.http.put<Etape>(`${API}/stages/${stageId}/etapes/${etapeId}`, saisie);
+  }
+
+  supprimerEtape(stageId: number, etapeId: number): Observable<void> {
+    return this.http.delete<void>(`${API}/stages/${stageId}/etapes/${etapeId}`);
+  }
+
   envoyerRetour(stageId: number, saisie: object): Observable<Observation> {
     return this.http.post<Observation>(`${API}/stages/${stageId}/observations`, saisie);
   }

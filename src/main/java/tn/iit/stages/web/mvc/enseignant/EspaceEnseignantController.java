@@ -162,8 +162,12 @@ public class EspaceEnseignantController {
         int ordre = suiviService.listerEtapes(id).stream().mapToInt(Etape::getOrdre).max().orElse(0) + 1;
         Etape etape = new Etape(form.getTitre(), ordre, form.getDateLimite());
         etape.setDescription(form.getDescription());
-        suiviService.ajouterEtape(id, etape);
-        redirection.addFlashAttribute("succes", "Étape ajoutée");
+        try {
+            suiviService.ajouterEtape(id, etape);
+            redirection.addFlashAttribute("succes", "Étape ajoutée");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
         return "redirect:/enseignant/stages/" + id;
     }
 
@@ -171,12 +175,53 @@ public class EspaceEnseignantController {
     public String validerEtape(@PathVariable Long id, @PathVariable Long etapeId,
             @AuthenticationPrincipal Utilisateur moi, RedirectAttributes redirection) {
         monStage(id, moi);
-        if (suiviService.listerEtapes(id).stream().noneMatch(etape -> etape.getId().equals(etapeId))) {
-            throw new RessourceIntrouvableException("Étape introuvable : " + etapeId);
-        }
+        monEtape(id, etapeId);
         try {
             suiviService.validerEtape(etapeId);
             redirection.addFlashAttribute("succes", "Étape validée");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    @GetMapping("/stages/{id}/etapes/{etapeId}")
+    public String modifierEtape(@PathVariable Long id, @PathVariable Long etapeId,
+            @AuthenticationPrincipal Utilisateur moi, Model model) {
+        model.addAttribute("stage", monStage(id, moi));
+        model.addAttribute("etapeForm", EtapeForm.depuis(monEtape(id, etapeId)));
+        model.addAttribute("etapeId", etapeId);
+        return "enseignant/etape-form";
+    }
+
+    @PostMapping("/stages/{id}/etapes/{etapeId}")
+    public String enregistrerEtape(@PathVariable Long id, @PathVariable Long etapeId,
+            @AuthenticationPrincipal Utilisateur moi, @Valid @ModelAttribute("etapeForm") EtapeForm form,
+            BindingResult erreurs, Model model, RedirectAttributes redirection) {
+        Stage stage = monStage(id, moi);
+        monEtape(id, etapeId);
+        if (erreurs.hasErrors()) {
+            model.addAttribute("stage", stage);
+            model.addAttribute("etapeId", etapeId);
+            return "enseignant/etape-form";
+        }
+        try {
+            suiviService.modifierEtape(etapeId, form.getTitre(), form.getDescription(), form.getDateLimite());
+            redirection.addFlashAttribute("succes", "Étape enregistrée");
+        } catch (RegleMetierException e) {
+            redirection.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/stages/" + id;
+    }
+
+    @PostMapping("/stages/{id}/etapes/{etapeId}/supprimer")
+    public String supprimerEtape(@PathVariable Long id, @PathVariable Long etapeId,
+            @AuthenticationPrincipal Utilisateur moi, RedirectAttributes redirection) {
+        monStage(id, moi);
+        monEtape(id, etapeId);
+        try {
+            suiviService.supprimerEtape(etapeId);
+            redirection.addFlashAttribute("succes", "Étape supprimée");
         } catch (RegleMetierException e) {
             redirection.addFlashAttribute("erreur", e.getMessage());
         }
@@ -258,6 +303,12 @@ public class EspaceEnseignantController {
             throw new RessourceIntrouvableException("Stage introuvable : " + id);
         }
         return stage;
+    }
+
+    private Etape monEtape(Long stageId, Long etapeId) {
+        return suiviService.listerEtapes(stageId).stream()
+                .filter(etape -> etape.getId().equals(etapeId)).findFirst()
+                .orElseThrow(() -> new RessourceIntrouvableException("Étape introuvable : " + etapeId));
     }
 
     private Reunion maReunion(Long stageId, Long reunionId) {

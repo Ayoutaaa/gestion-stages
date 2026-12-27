@@ -59,7 +59,8 @@ export class StageFiche implements OnInit {
   }
 
   protected async annuler(): Promise<void> {
-    const question = 'Annuler ce stage ? Si vous le réactivez, il reprendra depuis le début.';
+    const question =
+      'Annuler ce stage ? Si vous le réactivez, il repartira de son premier état, mais ses étapes seront conservées.';
     if (await this.confirmation.demander(question, 'Annuler le stage')) {
       this.changer('ANNULE');
     }

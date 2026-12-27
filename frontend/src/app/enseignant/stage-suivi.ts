@@ -6,7 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { Confirmation } from '../coeur/confirmation';
-import { Envoi } from '../coeur/envoi';
+import { Envoi, remplir } from '../coeur/envoi';
 import { ignorerErreur } from '../coeur/erreurs';
 import { Messages } from '../coeur/messages';
 import { Etape, Reunion, StageDetail, StatutStage } from '../coeur/modeles';
@@ -59,6 +59,9 @@ export class StageSuivi implements OnInit {
     dateLimite: [''],
     description: ['', maxLength(1000)],
   });
+  /** L'étape en cours de modification ; null quand le formulaire sert à en ajouter une. */
+  protected readonly etapeModifiee = signal<number | null>(null);
+
   protected readonly reunion = this.constructeur.group({
     dateHeure: ['', required],
     lieu: ['', maxLength(255)],
@@ -106,15 +109,42 @@ export class StageSuivi implements OnInit {
   // ----- Étapes, réunions et retours -----
 
   protected ajouterEtape(tiroir: HTMLDetailsElement): void {
+    const modifiee = this.etapeModifiee();
     this.envoi.lancer(
       this.etape,
-      () => this.api.ajouterEtape(this.id(), this.etape.getRawValue()),
+      () =>
+        modifiee === null
+          ? this.api.ajouterEtape(this.id(), this.etape.getRawValue())
+          : this.api.modifierEtape(this.id(), modifiee, this.etape.getRawValue()),
       () => {
-        this.etape.reset();
-        tiroir.open = false;
-        this.reussi('Étape ajoutée');
+        this.abandonnerEtape(tiroir);
+        this.reussi(modifiee === null ? 'Étape ajoutée' : 'Étape enregistrée');
       },
     );
+  }
+
+  protected modifierEtape(etape: Etape, tiroir: HTMLDetailsElement): void {
+    this.etapeModifiee.set(etape.id);
+    remplir(this.etape, etape);
+    tiroir.open = true;
+    tiroir.scrollIntoView({ block: 'nearest' });
+  }
+
+  protected abandonnerEtape(tiroir: HTMLDetailsElement): void {
+    this.etapeModifiee.set(null);
+    this.etape.reset();
+    tiroir.open = false;
+  }
+
+  protected async supprimerEtape(etape: Etape, tiroir: HTMLDetailsElement): Promise<void> {
+    if (
+      await this.confirmation.demander('Supprimer cette étape et son avancement ?', 'Supprimer')
+    ) {
+      if (this.etapeModifiee() === etape.id) {
+        this.abandonnerEtape(tiroir);
+      }
+      this.appliquer(this.api.supprimerEtape(this.id(), etape.id), 'Étape supprimée');
+    }
   }
 
   protected validerEtape(etape: Etape): void {

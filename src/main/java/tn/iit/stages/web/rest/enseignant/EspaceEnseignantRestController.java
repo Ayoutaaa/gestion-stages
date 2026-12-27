@@ -141,11 +141,24 @@ public class EspaceEnseignantRestController {
     @PostMapping("/stages/{id}/etapes/{etapeId}/valider")
     public EtapeDto validerEtape(@PathVariable Long id, @PathVariable Long etapeId,
             @AuthenticationPrincipal Utilisateur moi) {
-        monStage(id, moi);
-        if (suiviService.listerEtapes(id).stream().noneMatch(etape -> etape.getId().equals(etapeId))) {
-            throw new RessourceIntrouvableException("Étape introuvable : " + etapeId);
-        }
+        verifierEtape(id, etapeId, moi);
         return EtapeDto.de(suiviService.validerEtape(etapeId));
+    }
+
+    @PutMapping("/stages/{id}/etapes/{etapeId}")
+    public EtapeDto modifierEtape(@PathVariable Long id, @PathVariable Long etapeId,
+            @Valid @RequestBody EtapeSaisie saisie, @AuthenticationPrincipal Utilisateur moi) {
+        verifierEtape(id, etapeId, moi);
+        return EtapeDto.de(suiviService.modifierEtape(etapeId, saisie.titre(), saisie.description(),
+                saisie.dateLimite()));
+    }
+
+    @DeleteMapping("/stages/{id}/etapes/{etapeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimerEtape(@PathVariable Long id, @PathVariable Long etapeId,
+            @AuthenticationPrincipal Utilisateur moi) {
+        verifierEtape(id, etapeId, moi);
+        suiviService.supprimerEtape(etapeId);
     }
 
     @PostMapping("/stages/{id}/observations")
@@ -192,6 +205,13 @@ public class EspaceEnseignantRestController {
             throw new RessourceIntrouvableException("Stage introuvable : " + id);
         }
         return stage;
+    }
+
+    private void verifierEtape(Long stageId, Long etapeId, Utilisateur moi) {
+        monStage(stageId, moi);
+        if (suiviService.listerEtapes(stageId).stream().noneMatch(etape -> etape.getId().equals(etapeId))) {
+            throw new RessourceIntrouvableException("Étape introuvable : " + etapeId);
+        }
     }
 
     private void verifierReunion(Long stageId, Long reunionId, Utilisateur moi) {

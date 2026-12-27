@@ -152,8 +152,9 @@ public class DonneesInitiales implements CommandLineRunner {
         }
         avancerJusqua(stage, statut, StatutStage.PRET_SOUTENANCE);
         if (statut == StatutStage.SOUTENU) {
-            stages.planifierSoutenance(stage.getId(), fin.atTime(10, 0));
-            stages.changerStatut(stage.getId(), StatutStage.SOUTENU);
+            // Soutenance déjà passée : écrite directement, le service refuse une date passée
+            stage.setDateSoutenance(fin.atTime(10, 0));
+            stage.setStatut(StatutStage.SOUTENU);
         }
         return stage;
     }

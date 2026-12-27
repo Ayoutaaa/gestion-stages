@@ -17,6 +17,10 @@ public class TexteNettoye extends StdDeserializer<String> {
     @Override
     public String deserialize(JsonParser lecteur, DeserializationContext contexte) {
         String texte = lecteur.getValueAsString();
-        return texte == null || texte.isBlank() ? null : texte.trim();
+        if (texte == null || texte.isBlank()) {
+            return null;
+        }
+        // Le mot de passe est gardé tel quel, sinon il ne correspondrait plus à la connexion
+        return "motDePasse".equals(lecteur.currentName()) ? texte : texte.trim();
     }
 }

@@ -27,14 +27,21 @@
                     <div class="etape-etat">
                         <span class="pourcent" th:text="|${etape.avancement} %|">0 %</span>
                         <span th:replace="~{fragments :: statutEtape(${etape.statut})}"></span>
-                        <form th:if="${etape.statut.name() == 'TERMINEE'}" method="post"
+                        <form th:if="${etape.statut.name() == 'TERMINEE' and !stage.statut.estClos()}" method="post"
                               th:action="@{/enseignant/stages/{id}/etapes/{e}/valider(id=${stage.id}, e=${etape.id})}">
                             <button class="bouton petit">Valider l'étape</button>
                         </form>
+                        <div class="gestes" th:if="${etape.statut.name() != 'VALIDEE' and !stage.statut.estClos()}">
+                            <a th:href="@{/enseignant/stages/{id}/etapes/{e}(id=${stage.id}, e=${etape.id})}">Modifier</a>
+                            <form th:action="@{/enseignant/stages/{id}/etapes/{e}/supprimer(id=${stage.id}, e=${etape.id})}" method="post"
+                                  data-action="Supprimer" data-confirmer="Supprimer cette étape et son avancement ?">
+                                <button class="lien danger">Supprimer</button>
+                            </form>
+                        </div>
                     </div>
                 </li>
             </ol>
-            <details class="tiroir" th:open="${ouvert == 'etape'}">
+            <details class="tiroir" th:unless="${stage.statut.estClos()}" th:open="${ouvert == 'etape'}">
                 <summary>Ajouter une étape</summary>
                 <form th:object="${etapeForm}" th:action="@{/enseignant/stages/{id}/etapes(id=${stage.id})}" method="post" novalidate>
             <div th:replace="~{fragments :: champ('titre', 'Titre', 'text', null)}"></div>

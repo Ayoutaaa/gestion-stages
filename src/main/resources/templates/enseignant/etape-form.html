@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{gabarit :: page('Étape', 'accueil', ~{::header}, ~{::main})}">
+<body>
+<header class="titre">
+    <h1>Modifier l'étape</h1>
+    <p class="sous-titre" th:text="|Stage de ${stage.etudiant.nomComplet}|">Stage</p>
+</header>
+<main id="page" class="etroit">
+    <form class="bloc formulaire" th:object="${etapeForm}" method="post" novalidate
+          th:action="@{/enseignant/stages/{id}/etapes/{e}(id=${stage.id}, e=${etapeId})}">
+        <div th:replace="~{fragments :: champ('titre', 'Titre', 'text', null)}"></div>
+        <div th:replace="~{fragments :: champ('dateLimite', 'À finir le', 'date', null)}"></div>
+        <div th:replace="~{fragments :: champ('description', 'Description', 'textarea', null)}"></div>
+        <div class="actions">
+            <button class="bouton">Enregistrer l'étape</button>
+            <a class="bouton secondaire" th:href="@{/enseignant/stages/{id}(id=${stage.id})}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 package tn.iit.stages.web.mvc.admin;
 
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.validation.Valid;
 
@@ -40,7 +41,7 @@ public class EntrepriseController {
     public String lister(@RequestParam(defaultValue = "") String recherche, Model model) {
         String texte = recherche.trim().toLowerCase();
         List<Entreprise> resultats = entrepriseService.lister().stream()
-                .filter(entreprise -> (entreprise.getNom() + " " + entreprise.getSecteur())
+                .filter(entreprise -> (entreprise.getNom() + " " + Objects.toString(entreprise.getSecteur(), ""))
                         .toLowerCase().contains(texte))
                 .toList();
         model.addAttribute("entreprises", resultats);

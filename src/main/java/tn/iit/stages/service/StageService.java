@@ -93,6 +93,10 @@ public class StageService {
         if (statut == StatutStage.SOUTENANCE_PLANIFIEE) {
             throw new RegleMetierException("Choisissez la date de la soutenance");
         }
+        if (statut == StatutStage.SOUTENU
+                && (stage.getDateSoutenance() == null || stage.getDateSoutenance().isAfter(LocalDateTime.now()))) {
+            throw new RegleMetierException("La soutenance n'a pas encore eu lieu");
+        }
         if (statut == StatutStage.PRET_SOUTENANCE) {
             verifierEtapesValidees(id);
         }
@@ -115,8 +119,14 @@ public class StageService {
         if (stage.getStatut() != StatutStage.SOUTENANCE_PLANIFIEE) {
             verifierPassage(stage, StatutStage.SOUTENANCE_PLANIFIEE);
         }
-        if (date == null || !date.toLocalDate().isAfter(stage.getDateDebut())) {
-            throw new RegleMetierException("La soutenance doit être après le début du stage");
+        if (date == null) {
+            throw new RegleMetierException("Choisissez la date de la soutenance");
+        }
+        if (date.toLocalDate().isBefore(stage.getDateFin())) {
+            throw new RegleMetierException("La soutenance ne peut pas être avant la fin du stage");
+        }
+        if (date.isBefore(LocalDateTime.now())) {
+            throw new RegleMetierException("La soutenance ne peut pas être dans le passé");
         }
         stage.setDateSoutenance(date);
         stage.setStatut(StatutStage.SOUTENANCE_PLANIFIEE);

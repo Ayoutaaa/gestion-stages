@@ -4,7 +4,7 @@ import { booleanAttribute, Component, input, output } from '@angular/core';
 import { Etape } from '../coeur/modeles';
 import { Statut } from './statut';
 
-/** Les étapes d'un stage. L'enseignant a en plus un bouton pour valider une étape terminée. */
+/** Les étapes d'un stage. L'enseignant peut en plus les valider, les modifier et les supprimer. */
 @Component({
   selector: 'ol[etapes]',
   imports: [DatePipe, Statut],
@@ -31,6 +31,14 @@ import { Statut } from './statut';
               Valider l'étape
             </button>
           }
+          @if (peutValider() && etape.statut !== 'VALIDEE') {
+            <div class="gestes">
+              <button type="button" class="lien" (click)="modifier.emit(etape)">Modifier</button>
+              <button type="button" class="lien danger" (click)="supprimer.emit(etape)">
+                Supprimer
+              </button>
+            </div>
+          }
         </div>
       </li>
     }
@@ -40,4 +48,6 @@ export class ListeEtapes {
   readonly etapes = input.required<Etape[]>();
   readonly peutValider = input(false, { transform: booleanAttribute });
   readonly valider = output<Etape>();
+  readonly modifier = output<Etape>();
+  readonly supprimer = output<Etape>();
 }

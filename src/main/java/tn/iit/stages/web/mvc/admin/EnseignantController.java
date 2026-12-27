@@ -1,6 +1,7 @@
 package tn.iit.stages.web.mvc.admin;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -59,7 +60,7 @@ public class EnseignantController {
     public String lister(@RequestParam(defaultValue = "") String recherche, Model model) {
         String texte = recherche.trim().toLowerCase();
         List<Enseignant> resultats = enseignantService.lister().stream()
-                .filter(enseignant -> (enseignant.getNomComplet() + " " + enseignant.getSpecialite()).toLowerCase().contains(texte))
+                .filter(enseignant -> (enseignant.getNomComplet() + " " + Objects.toString(enseignant.getSpecialite(), "")).toLowerCase().contains(texte))
                 .toList();
         model.addAttribute("enseignants", resultats);
         model.addAttribute("recherche", recherche);
