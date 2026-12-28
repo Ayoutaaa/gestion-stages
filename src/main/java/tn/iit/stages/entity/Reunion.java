@@ -12,8 +12,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 public class Reunion {
 
     @Id
@@ -50,48 +54,5 @@ public class Reunion {
         this.lieu = lieu;
         this.ordreDuJour = ordreDuJour;
     }
-
-    public Long getId() {
-        return id;
-    }
-
-    public LocalDateTime getDateHeure() {
-        return dateHeure;
-    }
-
-    public void setDateHeure(LocalDateTime dateHeure) {
-        this.dateHeure = dateHeure;
-    }
-
-    public String getLieu() {
-        return lieu;
-    }
-
-    public void setLieu(String lieu) {
-        this.lieu = lieu;
-    }
-
-    public String getOrdreDuJour() {
-        return ordreDuJour;
-    }
-
-    public void setOrdreDuJour(String ordreDuJour) {
-        this.ordreDuJour = ordreDuJour;
-    }
-
-    public String getCompteRendu() {
-        return compteRendu;
-    }
-
-    public void setCompteRendu(String compteRendu) {
-        this.compteRendu = compteRendu;
-    }
-
-    public Stage getStage() {
-        return stage;
-    }
-
-    public void setStage(Stage stage) {
-        this.stage = stage;
-    }
+//
 }

@@ -14,9 +14,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 /** Un étudiant demande à un enseignant de l'encadrer ; l'enseignant accepte ou refuse. */
 @Entity
+@Getter
+@Setter
 public class DemandeEncadrement {
 
     @Id
@@ -67,37 +71,5 @@ public class DemandeEncadrement {
         this.statut = reponse;
         this.motif = motif;
         this.dateReponse = LocalDateTime.now();
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Etudiant getEtudiant() {
-        return etudiant;
-    }
-
-    public Enseignant getEnseignant() {
-        return enseignant;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public StatutDemande getStatut() {
-        return statut;
-    }
-
-    public String getMotif() {
-        return motif;
-    }
-
-    public LocalDateTime getDateDemande() {
-        return dateDemande;
-    }
-
-    public LocalDateTime getDateReponse() {
-        return dateReponse;
     }
 }

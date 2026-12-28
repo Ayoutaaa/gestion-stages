@@ -15,8 +15,12 @@ import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 public class Observation {
 
     @Id
@@ -50,35 +54,5 @@ public class Observation {
         this.contenu = contenu;
     }
 
-    public Long getId() {
-        return id;
-    }
 
-    public TypeObservation getType() {
-        return type;
-    }
-
-    public void setType(TypeObservation type) {
-        this.type = type;
-    }
-
-    public String getContenu() {
-        return contenu;
-    }
-
-    public void setContenu(String contenu) {
-        this.contenu = contenu;
-    }
-
-    public LocalDateTime getDateCreation() {
-        return dateCreation;
-    }
-
-    public Stage getStage() {
-        return stage;
-    }
-
-    public void setStage(Stage stage) {
-        this.stage = stage;
-    }
 }

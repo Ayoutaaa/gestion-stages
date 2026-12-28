@@ -7,8 +7,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 public class Enseignant extends Personne {
 
     @Size(max = 100)
@@ -27,15 +31,5 @@ public class Enseignant extends Personne {
         this.specialite = specialite;
     }
 
-    public String getSpecialite() {
-        return specialite;
-    }
 
-    public void setSpecialite(String specialite) {
-        this.specialite = specialite;
-    }
-
-    public List<Etudiant> getEtudiants() {
-        return etudiants;
-    }
 }

@@ -2,6 +2,7 @@ package tn.iit.stages.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -9,10 +10,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.Setter;
+
 
 /** Accès à l'application : un email, un mot de passe chiffré et un rôle. */
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"role", "personne_id"}))
+@Getter
+@Setter
 public class Compte {
 
     @Id
@@ -44,31 +50,5 @@ public class Compte {
         this.personneId = personneId;
     }
 
-    public Long getId() {
-        return id;
-    }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getMotDePasse() {
-        return motDePasse;
-    }
-
-    public void setMotDePasse(String motDePasse) {
-        this.motDePasse = motDePasse;
-    }
-
-    public Role getRole() {
-        return role;
-    }
-
-    public Long getPersonneId() {
-        return personneId;
-    }
 }

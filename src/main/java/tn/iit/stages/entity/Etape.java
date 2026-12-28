@@ -17,8 +17,12 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 public class Etape {
 
     @Id
@@ -69,71 +73,4 @@ public class Etape {
         this.dateLimite = dateLimite;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getTitre() {
-        return titre;
-    }
-
-    public void setTitre(String titre) {
-        this.titre = titre;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public int getOrdre() {
-        return ordre;
-    }
-
-    public void setOrdre(int ordre) {
-        this.ordre = ordre;
-    }
-
-    public LocalDate getDateLimite() {
-        return dateLimite;
-    }
-
-    public void setDateLimite(LocalDate dateLimite) {
-        this.dateLimite = dateLimite;
-    }
-
-    public int getAvancement() {
-        return avancement;
-    }
-
-    public void setAvancement(int avancement) {
-        this.avancement = avancement;
-    }
-
-    public StatutEtape getStatut() {
-        return statut;
-    }
-
-    public void setStatut(StatutEtape statut) {
-        this.statut = statut;
-    }
-
-    public LocalDate getDateValidation() {
-        return dateValidation;
-    }
-
-    public void setDateValidation(LocalDate dateValidation) {
-        this.dateValidation = dateValidation;
-    }
-
-    public Stage getStage() {
-        return stage;
-    }
-
-    public void setStage(Stage stage) {
-        this.stage = stage;
-    }
 }

@@ -38,6 +38,7 @@ public class EtudiantService {
 
     @Transactional(readOnly = true)
     public List<Etudiant> listerParEncadrant(Long enseignantId) {
+
         return etudiants.findByEncadrantId(enseignantId);
     }
 

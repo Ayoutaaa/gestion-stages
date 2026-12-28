@@ -7,8 +7,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 public class Etudiant extends Personne {
 
     @NotBlank
@@ -34,27 +38,5 @@ public class Etudiant extends Personne {
         this.filiere = filiere;
     }
 
-    public String getMatricule() {
-        return matricule;
-    }
 
-    public void setMatricule(String matricule) {
-        this.matricule = matricule;
-    }
-
-    public String getFiliere() {
-        return filiere;
-    }
-
-    public void setFiliere(String filiere) {
-        this.filiere = filiere;
-    }
-
-    public Enseignant getEncadrant() {
-        return encadrant;
-    }
-
-    public void setEncadrant(Enseignant encadrant) {
-        this.encadrant = encadrant;
-    }
 }
